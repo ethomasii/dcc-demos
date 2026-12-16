@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T22:01:29.059840+00:00",
+  "dashboard": {
+    "tiles": [
+      "December: accepted",
+      "December: rejected",
+      "December: pending",
+      "Board packs built",
+      "December KPI status",
+      "Status per month",
+      "Attempts per KPI (re-runs touch one partition)",
+      "KPI x status, all months"
+    ],
+    "rows": 144,
+    "live": false
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:48:34.012614+00:00",
+  "dashboard": {
+    "tiles": [
+      "Replies",
+      "\ud83d\udc4d reactions",
+      "\ud83d\udc4e reactions",
+      "Positive rate (rated replies)",
+      "Answer quality by day (share of \ud83d\udc4d)",
+      "Reactions by day",
+      "Chunks the bot now prefers (retrieval weight)",
+      "Per-chunk feedback",
+      "Recent replies"
+    ],
+    "rows": 174,
+    "live": false
+  }
+}

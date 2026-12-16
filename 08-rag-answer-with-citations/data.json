@@ -1,0 +1,19 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T22:04:36.335511+00:00",
+  "dashboard": {
+    "tiles": [
+      "Questions answered",
+      "\"I don't know\" rate (check fails over 10%)",
+      "Avg top retrieval score",
+      "Citations outside the retrieved set",
+      "Questions per day",
+      "Top retrieval score",
+      "Citations per answer",
+      "Most-asked questions",
+      "Answers with their cited chunk IDs"
+    ],
+    "rows": 110,
+    "live": false
+  }
+}

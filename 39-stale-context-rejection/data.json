@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T22:02:39.136056+00:00",
+  "dashboard": {
+    "tiles": [
+      "Artifacts checked",
+      "Rejected as stale",
+      "Re-materialized, unchanged (kept)",
+      "Stale rejection rate",
+      "The test: answer, correct, resubmit",
+      "Outcome by metric",
+      "Checks per day",
+      "All artifacts"
+    ],
+    "rows": 50,
+    "live": false
+  }
+}

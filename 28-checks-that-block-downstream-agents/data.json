@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:46:08.578820+00:00",
+  "dashboard": {
+    "tiles": [
+      "Check executions",
+      "Failures",
+      "Agent partitions blocked",
+      "Slack alerts sent",
+      "Check results per day",
+      "Failures by check",
+      "Rows in partition",
+      "Failed checks and the alert's sample rows"
+    ],
+    "rows": 90,
+    "live": false
+  }
+}

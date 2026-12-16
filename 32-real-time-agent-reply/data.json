@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:50:15.058122+00:00",
+  "dashboard": {
+    "tiles": [
+      "Median launch-to-result",
+      "p95 launch-to-result",
+      "Requests answered",
+      "Avg citations per answer",
+      "Latency per request (ms)",
+      "Latency distribution (ms)",
+      "Latency spread (ms)",
+      "Requests"
+    ],
+    "rows": 50,
+    "live": false
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:55:22.386515+00:00",
+  "dashboard": {
+    "tiles": [
+      "Event-driven updates",
+      "Avg webhook-to-update time",
+      "Worst webhook-to-update time",
+      "Nightly skips (no double work)",
+      "Updates per day by trigger",
+      "Nightly run outcomes",
+      "Webhook-to-update latency (s), 5-minute target",
+      "Updates by hour of day",
+      "Update log"
+    ],
+    "rows": 189,
+    "live": false
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "site_type": "workbook",
+  "generated_at": "2026-12-16T22:03:16.973129+00:00",
+  "workbook": {
+    "rows": 51,
+    "columns": [
+      "database",
+      "schema",
+      "table",
+      "column",
+      "asset_key",
+      "table_altered_at",
+      "values_sampled",
+      "pii",
+      "pii_type",
+      "confidence",
+      "card_numbers_masked",
+      "tag_written",
+      "note"
+    ],
+    "data": "data.parquet"
+  }
+}

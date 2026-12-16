@@ -1,0 +1,17 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T22:03:42.999267+00:00",
+  "dashboard": {
+    "tiles": [
+      "Pages in ENG (one asset each)",
+      "Chunks re-embedded this run",
+      "Vectors deleted",
+      "Freshness warnings (>6h)",
+      "What changed since the last run",
+      "Page edits over time",
+      "Pages and their index status"
+    ],
+    "rows": 84,
+    "live": false
+  }
+}

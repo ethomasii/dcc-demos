@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:39:13.629301+00:00",
+  "dashboard": {
+    "tiles": [
+      "Avg judge score",
+      "Outputs scored",
+      "Exact-match rate",
+      "Failed checks",
+      "Judge score by week",
+      "Score by prompt version",
+      "Rubric criteria (avg, 1-10)",
+      "Week-over-week checks"
+    ],
+    "rows": 33,
+    "live": false
+  }
+}

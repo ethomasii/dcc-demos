@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:58:11.988563+00:00",
+  "dashboard": {
+    "tiles": [
+      "Documents summarized",
+      "Total spend",
+      "Partitions done",
+      "Partitions waiting",
+      "December spend vs $200 cap",
+      "Spend per calendar month (cap $200)",
+      "Documents per upload-month partition",
+      "Run log (asset metadata after every run)"
+    ],
+    "rows": 27,
+    "live": false
+  }
+}

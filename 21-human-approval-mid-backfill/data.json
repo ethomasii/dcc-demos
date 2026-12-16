@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:50:41.801298+00:00",
+  "dashboard": {
+    "tiles": [
+      "Partitions backfilled",
+      "Paused for approval",
+      "Skipped (old scores kept)",
+      "Avg wait when paused",
+      "Mean score shift vs previous model",
+      "High-risk count: old vs new",
+      "Partition outcomes",
+      "Paused partitions"
+    ],
+    "rows": 365,
+    "live": false
+  }
+}

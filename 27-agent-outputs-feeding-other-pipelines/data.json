@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:51:01.952631+00:00",
+  "dashboard": {
+    "tiles": [
+      "Materializations",
+      "Blocked by checks",
+      "Freshness misses at 8am",
+      "Tickets classified",
+      "Hours old at 8am (finance_dashboard)",
+      "Runs by asset and trigger",
+      "Lineage",
+      "Daily chain"
+    ],
+    "rows": 90,
+    "live": false
+  }
+}

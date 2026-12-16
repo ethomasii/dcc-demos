@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:43:18.897148+00:00",
+  "dashboard": {
+    "tiles": [
+      "Questions",
+      "Estimated credits",
+      "Needed approval (>5 credits)",
+      "Schema check failures",
+      "Questions per day by status",
+      "Cost estimate distribution (credits)",
+      "Approval decisions",
+      "Query log"
+    ],
+    "rows": 90,
+    "live": false
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:55:16.358904+00:00",
+  "dashboard": {
+    "tiles": [
+      "Events processed",
+      "Avg latency",
+      "Failures",
+      "Peak code-server memory (MB)",
+      "Throughput: events per minute of the test",
+      "Event type to route",
+      "Latency by risk (ms)",
+      "Code-server memory (MB) by test minute",
+      "High-risk events"
+    ],
+    "rows": 500,
+    "live": false
+  }
+}

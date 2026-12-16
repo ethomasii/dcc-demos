@@ -1,0 +1,20 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T22:10:34.936701+00:00",
+  "dashboard": {
+    "tiles": [
+      "What needs attention",
+      "Checks",
+      "Pass rate (30 days)",
+      "Failing now",
+      "Failed evaluations",
+      "Failing right now",
+      "Pass/warn/fail by check (worst first)",
+      "Pass rate by check",
+      "30-day pass-rate trend per check",
+      "Status by check"
+    ],
+    "rows": 180,
+    "live": false
+  }
+}

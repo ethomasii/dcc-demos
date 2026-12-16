@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T22:04:51.764992+00:00",
+  "dashboard": {
+    "tiles": [
+      "Artifacts submitted",
+      "Accepted",
+      "Rejected",
+      "#data-eng alerts fired",
+      "Acceptance rate per week by agent",
+      "Top rejection reasons",
+      "Rejected by agent",
+      "Weeks where the check failed"
+    ],
+    "rows": 192,
+    "live": false
+  }
+}

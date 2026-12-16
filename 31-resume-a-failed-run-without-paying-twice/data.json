@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:55:09.004993+00:00",
+  "dashboard": {
+    "tiles": [
+      "LLM calls saved on retry",
+      "LLM calls made on retry",
+      "Retry LLM cost",
+      "Total LLM cost (both runs)",
+      "Documents by run and outcome",
+      "Retry: reused vs new LLM calls",
+      "LLM calls per batch",
+      "Batches"
+    ],
+    "rows": 165,
+    "live": false
+  }
+}

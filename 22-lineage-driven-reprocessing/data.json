@@ -1,0 +1,17 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:54:00.553832+00:00",
+  "dashboard": {
+    "tiles": [
+      "Partitions re-materialized",
+      "Assets affected",
+      "LLM partitions regenerated",
+      "Bad source days",
+      "Downstream lineage from raw_orders",
+      "Re-runs by asset (dependency order)",
+      "Re-materialized partitions and what changed"
+    ],
+    "rows": 27,
+    "live": false
+  }
+}

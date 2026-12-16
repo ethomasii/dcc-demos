@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T22:05:49.345498+00:00",
+  "dashboard": {
+    "tiles": [
+      "Pricing runs",
+      "Final answers accepted",
+      "Runs resumed after a stop",
+      "Tool calls redone on resume",
+      "Run timelines",
+      "Time parked waiting for approval",
+      "Runs: metric artifact x approval",
+      "Steps"
+    ],
+    "rows": 74,
+    "live": false
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:59:18.111087+00:00",
+  "dashboard": {
+    "tiles": [
+      "Answers submitted",
+      "Accepted",
+      "Rejected",
+      "Acceptance rate",
+      "Accepted vs rejected",
+      "Why answers were rejected",
+      "Answers per day",
+      "Acceptance rate by metric",
+      "Answers"
+    ],
+    "rows": 90,
+    "live": false
+  }
+}

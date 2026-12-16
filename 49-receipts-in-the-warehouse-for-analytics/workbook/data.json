@@ -1,0 +1,22 @@
+{
+  "site_type": "workbook",
+  "generated_at": "2026-12-16T22:14:20.044034+00:00",
+  "workbook": {
+    "rows": 181,
+    "columns": [
+      "answered_at",
+      "answer_id",
+      "agent",
+      "recipe_version",
+      "chunks_retrieved",
+      "chunks_used",
+      "retrieved_not_used",
+      "top_chunk",
+      "never_used_chunk",
+      "outcome",
+      "positive",
+      "sync_lag_minutes"
+    ],
+    "data": "data.parquet"
+  }
+}

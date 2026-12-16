@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:42:57.896233+00:00",
+  "dashboard": {
+    "tiles": [
+      "Affected outputs",
+      "Sent externally",
+      "Customers touched",
+      "Agent assets",
+      "Outputs per day by type",
+      "Which customer_360 materialization",
+      "Agent asset to channel",
+      "Every affected output"
+    ],
+    "rows": 96,
+    "live": false
+  }
+}

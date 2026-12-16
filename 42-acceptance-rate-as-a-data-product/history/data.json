@@ -1,0 +1,20 @@
+{
+  "site_type": "workbook",
+  "generated_at": "2026-12-16T22:04:52.948345+00:00",
+  "workbook": {
+    "rows": 192,
+    "columns": [
+      "week",
+      "agent",
+      "metric",
+      "submitted",
+      "accepted",
+      "rejected",
+      "acceptance_rate",
+      "top_rejection_reason",
+      "agent_wow_drop_pts",
+      "alert_fired"
+    ],
+    "data": "data.parquet"
+  }
+}

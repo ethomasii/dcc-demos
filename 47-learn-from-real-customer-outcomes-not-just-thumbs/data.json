@@ -1,0 +1,19 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:52:02.833182+00:00",
+  "dashboard": {
+    "tiles": [
+      "Outcomes matched",
+      "Positive rate",
+      "Low CSAT (1-2)",
+      "Reopened tickets",
+      "Source documents most associated with low CSAT",
+      "Negative outcome rate by document",
+      "Outcomes by week",
+      "Average CSAT by week",
+      "Negative outcomes"
+    ],
+    "rows": 190,
+    "live": false
+  }
+}

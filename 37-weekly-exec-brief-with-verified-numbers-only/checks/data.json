@@ -1,0 +1,16 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:55:47.247294+00:00",
+  "dashboard": {
+    "tiles": [
+      "Artifacts",
+      "Passed first time",
+      "Fixed by approver",
+      "Dropped",
+      "Checkpoint status per week",
+      "Artifacts"
+    ],
+    "rows": 60,
+    "live": false
+  }
+}

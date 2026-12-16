@@ -1,0 +1,20 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:48:12.843899+00:00",
+  "dashboard": {
+    "tiles": [
+      "Invoices extracted",
+      "Total invoiced",
+      "Routed to review",
+      "Vendors",
+      "Invoices per week by status",
+      "Review reasons",
+      "Amount by vendor",
+      "Currency",
+      "finance.invoices_review (needs a person)",
+      "All extracted invoices"
+    ],
+    "rows": 90,
+    "live": false
+  }
+}

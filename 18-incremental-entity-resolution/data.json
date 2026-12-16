@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:56:48.178575+00:00",
+  "dashboard": {
+    "tiles": [
+      "New records matched",
+      "Auto-merged (> 0.95)",
+      "Sent to review (0.75-0.95)",
+      "Merges reversed",
+      "Records per day by outcome",
+      "Confidence distribution",
+      "Source \u2192 rule \u2192 outcome",
+      "Merge history (auditable, reversible)"
+    ],
+    "rows": 160,
+    "live": false
+  }
+}

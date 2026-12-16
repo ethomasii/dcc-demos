@@ -1,0 +1,19 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T22:14:19.118070+00:00",
+  "dashboard": {
+    "tiles": [
+      "Answers",
+      "Avg chunks per answer",
+      "Retrieved but never used",
+      "Freshness (max lag, min)",
+      "Answers per day by agent",
+      "Outcome rate by context recipe version",
+      "Most-used chunks",
+      "Least-used chunks (retrieved, never used)",
+      "Avg chunks used by agent"
+    ],
+    "rows": 181,
+    "live": false
+  }
+}

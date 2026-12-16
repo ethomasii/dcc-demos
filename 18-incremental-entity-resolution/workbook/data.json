@@ -1,0 +1,23 @@
+{
+  "site_type": "workbook",
+  "generated_at": "2026-12-16T21:56:49.461356+00:00",
+  "workbook": {
+    "rows": 160,
+    "columns": [
+      "run_date",
+      "source",
+      "source_record_id",
+      "name",
+      "email",
+      "company_domain",
+      "golden_id",
+      "match_rule",
+      "confidence",
+      "outcome",
+      "review_decision",
+      "merge_id",
+      "reversed"
+    ],
+    "data": "data.parquet"
+  }
+}

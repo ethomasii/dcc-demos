@@ -1,0 +1,20 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:33:53.447451+00:00",
+  "dashboard": {
+    "tiles": [
+      "Turns",
+      "Conversations",
+      "Avg latency per turn",
+      "Replies in order",
+      "Avg latency: API vs sensor",
+      "Latency distribution by launch type",
+      "Turns per day by launch type",
+      "Context turns the agent had",
+      "Same-second bursts by topic",
+      "Turn audit (one materialization per turn)"
+    ],
+    "rows": 137,
+    "live": false
+  }
+}

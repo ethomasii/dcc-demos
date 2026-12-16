@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:43:28.155994+00:00",
+  "dashboard": {
+    "tiles": [
+      "Rows loaded",
+      "Daily loads",
+      "Freshness warnings",
+      "Row-count anomalies",
+      "Rows loaded per day",
+      "Hours since load at check time",
+      "Load duration (s)",
+      "Check results"
+    ],
+    "rows": 90,
+    "live": false
+  }
+}

@@ -1,0 +1,330 @@
+{
+  "site_type": "directory",
+  "generated_at": "2026-12-16T22:08:49.458385+00:00",
+  "items": [
+    {
+      "title": "Is there a nonprofit discount?",
+      "slug": "ans-27a883",
+      "subtitle": "ans_27a883",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How long do you keep deleted data?",
+      "slug": "ans-2ff388",
+      "subtitle": "ans_2ff388",
+      "url": null,
+      "badge": "Stale \u00b7 internal only",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Are annual plans refundable?",
+      "slug": "ans-6c688d",
+      "subtitle": "ans_6c688d",
+      "url": null,
+      "badge": "Stale \u00b7 sent externally",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Can I get a refund after 30 days?",
+      "slug": "ans-c3d709",
+      "subtitle": "ans_c3d709",
+      "url": null,
+      "badge": "Stale \u00b7 internal only",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Is data encrypted at rest?",
+      "slug": "ans-928663",
+      "subtitle": "ans_928663",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What uptime do you guarantee?",
+      "slug": "ans-14817c",
+      "subtitle": "ans_14817c",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Is backup data purged on cancel?",
+      "slug": "ans-e0d7bb",
+      "subtitle": "ans_e0d7bb",
+      "url": null,
+      "badge": "Stale \u00b7 internal only",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Are annual plans refundable?",
+      "slug": "ans-050dd5",
+      "subtitle": "ans_050dd5",
+      "url": null,
+      "badge": "Stale \u00b7 internal only",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How long do you keep deleted data?",
+      "slug": "ans-c7341b",
+      "subtitle": "ans_c7341b",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How do I invite my team?",
+      "slug": "ans-1fb083",
+      "subtitle": "ans_1fb083",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What uptime do you guarantee?",
+      "slug": "ans-245887",
+      "subtitle": "ans_245887",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Is data encrypted at rest?",
+      "slug": "ans-4d10b3",
+      "subtitle": "ans_4d10b3",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Where do I set the workspace name?",
+      "slug": "ans-b171af",
+      "subtitle": "ans_b171af",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What counts as an active seat?",
+      "slug": "ans-119622",
+      "subtitle": "ans_119622",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Are annual plans refundable?",
+      "slug": "ans-4ff0d2",
+      "subtitle": "ans_4ff0d2",
+      "url": null,
+      "badge": "Stale \u00b7 internal only",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What uptime do you guarantee?",
+      "slug": "ans-9647df",
+      "subtitle": "ans_9647df",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What is the log retention?",
+      "slug": "ans-263d6e",
+      "subtitle": "ans_263d6e",
+      "url": null,
+      "badge": "Stale \u00b7 sent externally",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Is data encrypted at rest?",
+      "slug": "ans-65e522",
+      "subtitle": "ans_65e522",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Can I get a refund after 30 days?",
+      "slug": "ans-02d6ce",
+      "subtitle": "ans_02d6ce",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What is the log retention?",
+      "slug": "ans-c8794d",
+      "subtitle": "ans_c8794d",
+      "url": null,
+      "badge": "Stale \u00b7 sent externally",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What uptime do you guarantee?",
+      "slug": "ans-3eb135",
+      "subtitle": "ans_3eb135",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Where do I set the workspace name?",
+      "slug": "ans-d9f4c4",
+      "subtitle": "ans_d9f4c4",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What is the log retention?",
+      "slug": "ans-d31417",
+      "subtitle": "ans_d31417",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What counts as an active seat?",
+      "slug": "ans-01ff5d",
+      "subtitle": "ans_01ff5d",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Is data encrypted at rest?",
+      "slug": "ans-429017",
+      "subtitle": "ans_429017",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Are you SOC 2 Type II?",
+      "slug": "ans-c2341a",
+      "subtitle": "ans_c2341a",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Are annual plans refundable?",
+      "slug": "ans-89b61c",
+      "subtitle": "ans_89b61c",
+      "url": null,
+      "badge": "Stale \u00b7 sent externally",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Is there a nonprofit discount?",
+      "slug": "ans-7ad5f9",
+      "subtitle": "ans_7ad5f9",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What counts as an active seat?",
+      "slug": "ans-e3aabc",
+      "subtitle": "ans_e3aabc",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Are you SOC 2 Type II?",
+      "slug": "ans-0c0be8",
+      "subtitle": "ans_0c0be8",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Is there a nonprofit discount?",
+      "slug": "ans-0a5a65",
+      "subtitle": "ans_0a5a65",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Are you SOC 2 Type II?",
+      "slug": "ans-ef1cb6",
+      "subtitle": "ans_ef1cb6",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Is there a nonprofit discount?",
+      "slug": "ans-072158",
+      "subtitle": "ans_072158",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What is the log retention?",
+      "slug": "ans-ec107b",
+      "subtitle": "ans_ec107b",
+      "url": null,
+      "badge": "Stale \u00b7 internal only",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What uptime do you guarantee?",
+      "slug": "ans-4b92ae",
+      "subtitle": "ans_4b92ae",
+      "url": null,
+      "badge": "Current",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Can I get a refund after 30 days?",
+      "slug": "ans-1025b2",
+      "subtitle": "ans_1025b2",
+      "url": null,
+      "badge": "Stale \u00b7 sent externally",
+      "score": null,
+      "tags": []
+    }
+  ]
+}

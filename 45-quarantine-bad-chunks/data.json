@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:40:21.931004+00:00",
+  "dashboard": {
+    "tiles": [
+      "Chunks scored",
+      "Quarantined",
+      "Rewrite candidates",
+      "Avg negative rate",
+      "Quarantined chunks by source page",
+      "Outcomes vs negative rate",
+      "Quarantined this week (excluded from retrieval)",
+      "Rewrite candidates for the docs team"
+    ],
+    "rows": 140,
+    "live": false
+  }
+}

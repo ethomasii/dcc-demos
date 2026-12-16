@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:48:09.716944+00:00",
+  "dashboard": {
+    "tiles": [
+      "Reviews scored",
+      "Negative reviews",
+      "Avg severity",
+      "Avg stars",
+      "Reviews per day by sentiment (one Snowflake partition per day)",
+      "Negative topics",
+      "Sentiment by product",
+      "Most severe negative reviews (the three at the top go to #product-feedback)"
+    ],
+    "rows": 197,
+    "live": false
+  }
+}

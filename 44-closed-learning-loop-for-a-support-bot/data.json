@@ -1,0 +1,17 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T22:06:21.886291+00:00",
+  "dashboard": {
+    "tiles": [
+      "Chunks",
+      "Moved up",
+      "Moved down",
+      "Feedback votes ingested",
+      "Rank before vs after the rebuild",
+      "Net rank change by doc",
+      "Biggest movers"
+    ],
+    "rows": 74,
+    "live": false
+  }
+}

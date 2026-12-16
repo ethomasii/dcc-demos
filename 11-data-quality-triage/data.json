@@ -1,0 +1,276 @@
+{
+  "site_type": "directory",
+  "generated_at": "2026-12-16T22:04:52.657765+00:00",
+  "items": [
+    {
+      "title": "shipments_accepted_values_status failed: carrier added a new status value",
+      "slug": "dq-428",
+      "subtitle": "analytics/fct_shipments",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "orders_not_null_customer_id failed: a dbt change made customer_id nullable",
+      "slug": "dq-431",
+      "subtitle": "analytics/fct_orders",
+      "url": null,
+      "badge": "warn",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "inventory_row_count_drop failed: warehouse wh-07 stopped sending files",
+      "slug": "dq-425",
+      "subtitle": "analytics/inventory_snapshot",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "orders_not_null_customer_id failed: a dbt change made customer_id nullable",
+      "slug": "dq-434",
+      "subtitle": "analytics/fct_orders",
+      "url": null,
+      "badge": "warn",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "customers_unique_email failed: a backfill loaded the same crm export twice",
+      "slug": "dq-417",
+      "subtitle": "analytics/dim_customers",
+      "url": null,
+      "badge": "warn",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "revenue_daily_freshness failed: upstream stripe sync stopped after an api key rotation",
+      "slug": "dq-436",
+      "subtitle": "analytics/revenue_daily",
+      "url": null,
+      "badge": "warn",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "customers_unique_email failed: a backfill loaded the same crm export twice",
+      "slug": "dq-411",
+      "subtitle": "analytics/dim_customers",
+      "url": null,
+      "badge": "warn",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "inventory_row_count_drop failed: warehouse wh-07 stopped sending files",
+      "slug": "dq-421",
+      "subtitle": "analytics/inventory_snapshot",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "shipments_accepted_values_status failed: carrier added a new status value",
+      "slug": "dq-412",
+      "subtitle": "analytics/fct_shipments",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "revenue_daily_freshness failed: upstream stripe sync stopped after an api key rotation",
+      "slug": "dq-410",
+      "subtitle": "analytics/revenue_daily",
+      "url": null,
+      "badge": "warn",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "inventory_row_count_drop failed: warehouse wh-07 stopped sending files",
+      "slug": "dq-414",
+      "subtitle": "analytics/inventory_snapshot",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "customers_unique_email failed: a backfill loaded the same crm export twice",
+      "slug": "dq-419",
+      "subtitle": "analytics/dim_customers",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "orders_not_null_customer_id failed: a dbt change made customer_id nullable",
+      "slug": "dq-424",
+      "subtitle": "analytics/fct_orders",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "customers_unique_email failed: a backfill loaded the same crm export twice",
+      "slug": "dq-433",
+      "subtitle": "analytics/dim_customers",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "marketing_spend_sum_matches_source failed: currency conversion applied twice",
+      "slug": "dq-418",
+      "subtitle": "analytics/marketing_spend",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "orders_not_null_customer_id failed: a dbt change made customer_id nullable",
+      "slug": "dq-430",
+      "subtitle": "analytics/fct_orders",
+      "url": null,
+      "badge": "warn",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "inventory_row_count_drop failed: warehouse wh-07 stopped sending files",
+      "slug": "dq-416",
+      "subtitle": "analytics/inventory_snapshot",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "orders_not_null_customer_id failed: a dbt change made customer_id nullable",
+      "slug": "dq-426",
+      "subtitle": "analytics/fct_orders",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "orders_not_null_customer_id failed: a dbt change made customer_id nullable",
+      "slug": "dq-420",
+      "subtitle": "analytics/fct_orders",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "shipments_accepted_values_status failed: carrier added a new status value",
+      "slug": "dq-429",
+      "subtitle": "analytics/fct_shipments",
+      "url": null,
+      "badge": "warn",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "orders_not_null_customer_id failed: a dbt change made customer_id nullable",
+      "slug": "dq-423",
+      "subtitle": "analytics/fct_orders",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "revenue_daily_freshness failed: upstream stripe sync stopped after an api key rotation",
+      "slug": "dq-439",
+      "subtitle": "analytics/revenue_daily",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "marketing_spend_sum_matches_source failed: currency conversion applied twice",
+      "slug": "dq-413",
+      "subtitle": "analytics/marketing_spend",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "shipments_accepted_values_status failed: carrier added a new status value",
+      "slug": "dq-427",
+      "subtitle": "analytics/fct_shipments",
+      "url": null,
+      "badge": "warn",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "marketing_spend_sum_matches_source failed: currency conversion applied twice",
+      "slug": "dq-435",
+      "subtitle": "analytics/marketing_spend",
+      "url": null,
+      "badge": "warn",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "shipments_accepted_values_status failed: carrier added a new status value",
+      "slug": "dq-422",
+      "subtitle": "analytics/fct_shipments",
+      "url": null,
+      "badge": "warn",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "shipments_accepted_values_status failed: carrier added a new status value",
+      "slug": "dq-438",
+      "subtitle": "analytics/fct_shipments",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "orders_not_null_customer_id failed: a dbt change made customer_id nullable",
+      "slug": "dq-415",
+      "subtitle": "analytics/fct_orders",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "revenue_daily_freshness failed: upstream stripe sync stopped after an api key rotation",
+      "slug": "dq-432",
+      "subtitle": "analytics/revenue_daily",
+      "url": null,
+      "badge": "warn",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "customers_unique_email failed: a backfill loaded the same crm export twice",
+      "slug": "dq-437",
+      "subtitle": "analytics/dim_customers",
+      "url": null,
+      "badge": "error",
+      "score": null,
+      "tags": []
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+{
+  "site_type": "directory",
+  "generated_at": "2026-12-16T21:50:56.685031+00:00",
+  "items": [
+    {
+      "title": "How do I rotate an API key?",
+      "slug": "ans-88186a",
+      "subtitle": "ans_88186a",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What does error E1042 mean?",
+      "slug": "ans-eb787f",
+      "subtitle": "ans_eb787f",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How do I set up SAML with Okta?",
+      "slug": "ans-0a1de0",
+      "subtitle": "ans_0a1de0",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How do I rotate an API key?",
+      "slug": "ans-a581b1",
+      "subtitle": "ans_a581b1",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How long are audit logs kept?",
+      "slug": "ans-1c13e7",
+      "subtitle": "ans_1c13e7",
+      "url": null,
+      "badge": "Clean",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How do I change the billing email?",
+      "slug": "ans-f0f577",
+      "subtitle": "ans_f0f577",
+      "url": null,
+      "badge": "Quarantined chunk",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Can I restrict SSO to one domain?",
+      "slug": "ans-9b7074",
+      "subtitle": "ans_9b7074",
+      "url": null,
+      "badge": "Quarantined chunk",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How do I add a teammate as read-only?",
+      "slug": "ans-4f1b38",
+      "subtitle": "ans_4f1b38",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What are the rate limits on the Pro plan?",
+      "slug": "ans-2d770c",
+      "subtitle": "ans_2d770c",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Where do I find invoices?",
+      "slug": "ans-829300",
+      "subtitle": "ans_829300",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Where do I find invoices?",
+      "slug": "ans-f7e3db",
+      "subtitle": "ans_f7e3db",
+      "url": null,
+      "badge": "Clean",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What does error E1042 mean?",
+      "slug": "ans-0fa46f",
+      "subtitle": "ans_0fa46f",
+      "url": null,
+      "badge": "Quarantined chunk",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How do I connect Salesforce?",
+      "slug": "ans-4697b3",
+      "subtitle": "ans_4697b3",
+      "url": null,
+      "badge": "Clean",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How do I connect Salesforce?",
+      "slug": "ans-9dcd48",
+      "subtitle": "ans_9dcd48",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Does the Slack app support threads?",
+      "slug": "ans-0feb26",
+      "subtitle": "ans_0feb26",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How do I connect Salesforce?",
+      "slug": "ans-7beabd",
+      "subtitle": "ans_7beabd",
+      "url": null,
+      "badge": "Clean",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How do I rotate an API key?",
+      "slug": "ans-46d0ff",
+      "subtitle": "ans_46d0ff",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Can I export all data to S3?",
+      "slug": "ans-0aafc6",
+      "subtitle": "ans_0aafc6",
+      "url": null,
+      "badge": "Quarantined chunk",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How do I raise my usage limit?",
+      "slug": "ans-6f50f9",
+      "subtitle": "ans_6f50f9",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Why is my webhook returning 401?",
+      "slug": "ans-f8c1f7",
+      "subtitle": "ans_f8c1f7",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How long are audit logs kept?",
+      "slug": "ans-6c9d8a",
+      "subtitle": "ans_6c9d8a",
+      "url": null,
+      "badge": "Clean",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Can I restrict SSO to one domain?",
+      "slug": "ans-8535a6",
+      "subtitle": "ans_8535a6",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Is there a Node SDK retry option?",
+      "slug": "ans-f2d6bf",
+      "subtitle": "ans_f2d6bf",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How do I add a teammate as read-only?",
+      "slug": "ans-e2af50",
+      "subtitle": "ans_e2af50",
+      "url": null,
+      "badge": "Clean",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Does the Slack app support threads?",
+      "slug": "ans-d51274",
+      "subtitle": "ans_d51274",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Can I restrict SSO to one domain?",
+      "slug": "ans-a8d989",
+      "subtitle": "ans_a8d989",
+      "url": null,
+      "badge": "Quarantined chunk",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How do I change the billing email?",
+      "slug": "ans-6f02f5",
+      "subtitle": "ans_6f02f5",
+      "url": null,
+      "badge": "Quarantined chunk",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "How do I rotate an API key?",
+      "slug": "ans-b11fa8",
+      "subtitle": "ans_b11fa8",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Where do I find invoices?",
+      "slug": "ans-c3228a",
+      "subtitle": "ans_c3228a",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Is there a Node SDK retry option?",
+      "slug": "ans-25f881",
+      "subtitle": "ans_25f881",
+      "url": null,
+      "badge": "Quarantined chunk",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "Why is my webhook returning 401?",
+      "slug": "ans-0a4b8a",
+      "subtitle": "ans_0a4b8a",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    },
+    {
+      "title": "What does error E1042 mean?",
+      "slug": "ans-b2fafc",
+      "subtitle": "ans_b2fafc",
+      "url": null,
+      "badge": "Source changed",
+      "score": null,
+      "tags": []
+    }
+  ]
+}

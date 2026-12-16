@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T22:04:03.804894+00:00",
+  "dashboard": {
+    "tiles": [
+      "Acceptance rate: judges on",
+      "Acceptance rate: judges off",
+      "LLM cost: judges on",
+      "LLM cost: judges off",
+      "Accepted / rejected by mode",
+      "LLM cost by mode",
+      "Rejected reasons by mode",
+      "Per question"
+    ],
+    "rows": 40,
+    "live": false
+  }
+}

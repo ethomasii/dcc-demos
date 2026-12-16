@@ -1,0 +1,19 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T22:03:44.504629+00:00",
+  "dashboard": {
+    "tiles": [
+      "Refund requests",
+      "Refunded",
+      "Waiting for approval",
+      "Duplicate refunds blocked",
+      "Requests per day by classification",
+      "How requests were routed",
+      "Amount by decision",
+      "Approvers",
+      "finance.refund_decisions"
+    ],
+    "rows": 121,
+    "live": false
+  }
+}

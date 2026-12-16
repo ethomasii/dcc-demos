@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:46:47.439082+00:00",
+  "dashboard": {
+    "tiles": [
+      "Avg score v3",
+      "Avg score v4",
+      "Current streak (days \u2265 +2)",
+      "Golden examples per day",
+      "Judge score per day",
+      "v4 lead over v3 (promotion needs \u2265 2 for 7 days)",
+      "Accuracy vs completeness",
+      "Daily comparison"
+    ],
+    "rows": 60,
+    "live": false
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:34:40.051226+00:00",
+  "dashboard": {
+    "tiles": [
+      "Schema changes",
+      "High risk",
+      "Held for approval",
+      "Downstream assets touched",
+      "Changes per day by risk",
+      "Changes by table",
+      "Review outcomes",
+      "Change log"
+    ],
+    "rows": 64,
+    "live": false
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:52:26.720431+00:00",
+  "dashboard": {
+    "tiles": [
+      "Contracts reviewed",
+      "Flags raised",
+      "High-severity flags",
+      "Missing clauses",
+      "Flags per contract (the count posted to #legal-review)",
+      "Which clauses get flagged",
+      "Review table: every flag"
+    ],
+    "rows": 199,
+    "live": false
+  }
+}

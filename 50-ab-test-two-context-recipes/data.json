@@ -1,0 +1,20 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T22:12:53.672748+00:00",
+  "dashboard": {
+    "tiles": [
+      "Recipe A positive rate",
+      "Recipe B positive rate",
+      "Questions",
+      "Avg cost per answer",
+      "Recommendation",
+      "Positive outcome rate by recipe",
+      "Avg chunks used by recipe",
+      "Cost per answer by recipe",
+      "Positive rate by day",
+      "Answers"
+    ],
+    "rows": 200,
+    "live": false
+  }
+}

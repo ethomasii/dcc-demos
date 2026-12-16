@@ -1,0 +1,33 @@
+{
+  "site_type": "summary",
+  "generated_at": "2026-12-16T22:14:17.944557+00:00",
+  "summary": {
+    "period": "Last 7 days vs the 7 days before",
+    "metrics": [
+      {
+        "label": "Answers",
+        "value": 40.0,
+        "previous": 47.0,
+        "change": -0.14893617021276595
+      },
+      {
+        "label": "Avg chunks per answer",
+        "value": 3.875,
+        "previous": 3.872340425531915,
+        "change": 0.000686813186813177
+      },
+      {
+        "label": "Positive outcome rate",
+        "value": 0.8214285714285714,
+        "previous": 0.7741935483870968,
+        "change": 0.06101190476190475
+      },
+      {
+        "label": "Max sync lag (min)",
+        "value": 52.0,
+        "previous": 52.0,
+        "change": 0.0
+      }
+    ]
+  }
+}

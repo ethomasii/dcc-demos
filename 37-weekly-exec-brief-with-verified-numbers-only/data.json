@@ -1,0 +1,45 @@
+{
+  "site_type": "summary",
+  "generated_at": "2026-12-16T21:55:45.983398+00:00",
+  "summary": {
+    "period": "Last 7 days vs the 7 days before",
+    "metrics": [
+      {
+        "label": "Revenue",
+        "value": null,
+        "previous": 2044553.0,
+        "change": null
+      },
+      {
+        "label": "Net new customers",
+        "value": 50.0,
+        "previous": 42.0,
+        "change": 0.19047619047619047
+      },
+      {
+        "label": "Churn rate",
+        "value": 0.0203,
+        "previous": 0.0204,
+        "change": -0.004901960784313866
+      },
+      {
+        "label": "NRR",
+        "value": 1.175,
+        "previous": 1.1757,
+        "change": -0.0005953899804371208
+      },
+      {
+        "label": "Support backlog",
+        "value": 340.0,
+        "previous": 334.0,
+        "change": 0.017964071856287425
+      },
+      {
+        "label": "Numbers that needed an approver",
+        "value": 1.0,
+        "previous": 2.0,
+        "change": -0.5
+      }
+    ]
+  }
+}

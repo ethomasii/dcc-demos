@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T22:02:41.080714+00:00",
+  "dashboard": {
+    "tiles": [
+      "Check evaluations",
+      "Pass rate",
+      "dbt runs blocked",
+      "Slack alerts sent",
+      "Results by day",
+      "Failures by check",
+      "Check \u00d7 day",
+      "Failures and what they blocked"
+    ],
+    "rows": 98,
+    "live": false
+  }
+}

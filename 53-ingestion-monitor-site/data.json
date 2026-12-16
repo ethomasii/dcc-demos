@@ -1,0 +1,19 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T22:15:28.769618+00:00",
+  "dashboard": {
+    "tiles": [
+      "Salesforce: 7-day success rate",
+      "Stripe: 7-day success rate",
+      "Zendesk: 7-day success rate",
+      "Rows loaded (7 days)",
+      "Freshness vs 2-hour target (minutes since last good sync)",
+      "Rows loaded per day by source",
+      "Latest sync per source",
+      "Failures",
+      "Syncs by status"
+    ],
+    "rows": 168,
+    "live": false
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:52:26.723430+00:00",
+  "dashboard": {
+    "tiles": [
+      "Transcripts processed",
+      "Action items -> Jira tickets",
+      "Unassigned (owner not in Jira)",
+      "Done",
+      "Items per meeting",
+      "Items by assignee",
+      "Due dates",
+      "Extracted action items and their OPS tickets"
+    ],
+    "rows": 68,
+    "live": false
+  }
+}

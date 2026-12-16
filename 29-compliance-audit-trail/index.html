@@ -1,0 +1,1126 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refund decision audit trail</title>
+<meta name="description" content="For every refund_decision output the pipeline stores the prompt version, model and version, input asset versions, retrieved context IDs, tool calls, token cost, final decision and human approver. Search a refund ID to get its full record; records are kept 7 years in s3://audit/refunds/.">
+
+<script>try{var s=localStorage.getItem("site-theme");if(s==="light"||s==="dark")document.documentElement.setAttribute("data-theme",s)}catch(e){}</script>
+
+<style>
+:root{--accent:#4f43dd;--font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--bg:#ffffff;--surface:#f8fafc;--card:#ffffff;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;}
+html[data-theme="dark"]{--bg:#0b0f17;--surface:#111723;--card:#141b29;--border:#232c3d;--text:#e6e9ef;--muted:#8f99ad;}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+img{max-width:100%;height:auto;display:block}
+.preview-banner{background:#f59e0b;color:#111;text-align:center;font:600 12px/1.4 var(--font);padding:6px 10px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}.narrow{max-width:720px}
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border)}
+.nav .wrap{display:flex;align-items:center;gap:18px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;color:var(--text);letter-spacing:-.01em;font-size:17px}
+.brand img{height:26px;width:auto}.brand:hover{text-decoration:none}
+.nav .links{margin-left:auto;display:flex;gap:18px;align-items:center;font-size:14.5px}.nav .links a{color:var(--muted)}.nav .links a:hover{color:var(--text);text-decoration:none}.nav .links a.on{color:var(--text);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent);padding-bottom:3px}
+.theme-btn{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer}
+.page-head{padding:56px 0 28px}.eyebrow{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.1;letter-spacing:-.025em;margin:0 0 12px;font-weight:780}
+.lede{color:var(--muted);font-size:19px;margin:0;max-width:680px}
+h2{font-size:26px;letter-spacing:-.015em;line-height:1.2;margin:0 0 12px}h3{font-size:18px;margin:0 0 6px}
+.muted{color:var(--muted)}.small{font-size:13.5px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border-radius:10px;padding:11px 18px;font-weight:650;font-size:15px;border:0;cursor:pointer}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+.prose{font-size:17.5px;line-height:1.75}.prose h2{font-size:24px;margin:36px 0 10px}.prose h3{font-size:19px;margin:28px 0 8px}
+.prose p{margin:0 0 18px}.prose ul,.prose ol{margin:0 0 18px;padding-left:24px}.prose li{margin:6px 0}
+.prose blockquote{margin:0 0 18px;padding:4px 18px;border-left:3px solid var(--accent);color:var(--muted)}
+.prose code{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:1px 5px;font-size:.9em}
+.prose img{border-radius:12px;margin:8px 0 18px}
+.posts{display:grid;gap:28px;padding-bottom:60px}
+.post-card{display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:start;color:inherit}.post-card:hover{text-decoration:none}.post-card:hover h2{color:var(--accent)}
+.post-card.noimg{grid-template-columns:1fr}.post-card img{border-radius:12px;aspect-ratio:16/10;object-fit:cover;width:100%}
+.post-card h2{font-size:22px;margin:4px 0 8px;transition:color .15s}.post-card p{margin:0 0 10px;color:var(--muted)}
+@media (max-width:680px){.post-card{grid-template-columns:1fr}}
+.byline{color:var(--muted);font-size:14.5px;margin-top:14px}.hero-img{border-radius:16px;margin:0 0 34px;width:100%;aspect-ratio:2/1;object-fit:cover}
+.pager{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--border);margin:40px 0 70px;padding-top:22px;font-size:15px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 22px}
+.search{flex:1 1 260px;padding:11px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:15px}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--muted);font:inherit;font-size:13.5px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+select.sort{padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;padding-bottom:70px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s;color:inherit}
+a.card:hover{text-decoration:none;transform:translateY(-2px);box-shadow:0 10px 30px rgba(15,23,42,.10)}
+.card img{aspect-ratio:16/10;object-fit:cover;width:100%}.card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.card h3{font-size:18px;line-height:1.3}
+.rank{font-weight:800;color:var(--accent);margin-right:6px}.badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--border);white-space:nowrap}
+.score{font-weight:800;font-size:15px;color:var(--accent);white-space:nowrap}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:auto;padding-top:6px}.fields .f.wide{grid-column:1/-1}.fields .v{overflow-wrap:anywhere}
+.f .l{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.f .v{font-weight:650;font-size:14.5px}
+.empty{display:none;color:var(--muted);padding:30px 0 70px}
+.detail{display:grid;grid-template-columns:1.2fr 1fr;gap:36px;padding:44px 0 70px}.detail img{border-radius:16px}
+@media (max-width:820px){.detail{grid-template-columns:1fr}}
+.hero{padding:84px 0 64px;text-align:center}.hero .lede{margin:0 auto}.hero h1{font-size:clamp(34px,5.4vw,60px);max-width:900px;margin:0 auto 16px}
+.hero .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}.hero img{margin:48px auto 0;border-radius:18px;box-shadow:0 20px 60px rgba(15,23,42,.18)}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:48px;padding:10px 0 50px}.stat .v{font-size:34px;font-weight:800;letter-spacing:-.02em}.stat .l{color:var(--muted);font-size:14px}
+.band{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:64px 0}
+.section{padding:64px 0}.center{text-align:center}.center .lede{margin:0 auto 34px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.feature{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px}.feature .icon{font-size:26px;margin-bottom:10px}.feature p{margin:0;color:var(--muted)}
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.quote{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px}
+.quote p{margin:0 0 14px;font-size:17px}.quote .who{font-weight:650}.quote .role{color:var(--muted);font-size:14px}
+.faq details{border-bottom:1px solid var(--border);padding:16px 0}.faq summary{font-weight:650;cursor:pointer;font-size:17px}.faq p{color:var(--muted);margin:10px 0 0}
+.form-card{max-width:620px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form-grid .full{grid-column:1/-1}
+@media (max-width:560px){.form-grid{grid-template-columns:1fr}}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],select.in,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:15px}
+textarea{min-height:96px}.check{display:flex;gap:8px;align-items:center;font-weight:500}
+.cta-band{background:var(--accent);color:#fff;border-radius:22px;padding:48px 32px;text-align:center;margin:0 0 70px}.cta-band h2{color:#fff}.cta-band .btn{background:#fff;color:var(--accent)}
+.timeline{padding-bottom:70px}.release{display:grid;grid-template-columns:170px 1fr;gap:26px;padding:28px 0;border-top:1px solid var(--border)}
+@media (max-width:680px){.release{grid-template-columns:1fr;gap:8px}}
+.release .ver{font-weight:800;font-size:19px}.release .date{color:var(--muted);font-size:14px}.release h3{font-size:19px;margin-bottom:10px}
+.change{display:flex;gap:10px;align-items:baseline;margin:7px 0}.ctype{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:6px;min-width:74px;text-align:center}
+.ctype.added{background:#dcfce7;color:#166534}.ctype.fixed{background:#dbeafe;color:#1e40af}.ctype.changed{background:#fef3c7;color:#92400e}
+.ctype.removed{background:#fee2e2;color:#991b1b}.ctype.security{background:#ede9fe;color:#5b21b6}.ctype.other{background:var(--surface);color:var(--muted)}
+.mapwrap{display:grid;grid-template-columns:1fr 340px;gap:18px;padding-bottom:60px}#map{height:560px;border-radius:16px;border:1px solid var(--border);z-index:1}
+@media (max-width:860px){.mapwrap{grid-template-columns:1fr}#map{height:420px}}
+.plist{max-height:560px;overflow:auto;display:flex;flex-direction:column;gap:10px}.pitem{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;cursor:pointer}
+.pitem:hover{border-color:var(--accent)}.pitem h3{font-size:15.5px;margin:0 0 3px}.pitem p{margin:0;font-size:13.5px;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);margin-right:6px}
+.sumwrap{max-width:1100px;padding-bottom:50px}.sumper{color:var(--muted);font-size:13.5px;margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:8px 0 22px}
+.kpi{border:1px solid var(--border);border-radius:14px;padding:16px 18px;background:var(--card,var(--bg))}.kpi .kl{color:var(--muted);font-size:13px}
+.kpi .kv{font-size:32px;font-weight:700;letter-spacing:-.02em;margin:4px 0 6px}.kpi .kd{display:flex;gap:8px;align-items:center;font-size:12.5px}
+.kpi .chip{border-radius:999px;padding:2px 8px;background:var(--border)}.kpi.tone-good .chip{background:#dcf5e3;color:#17803d}.kpi.tone-bad .chip{background:#fde2e1;color:#b42318}
+.kpi .kp{color:var(--muted)}.kpi .ks{margin-top:8px;color:var(--accent)}.kpi.tone-bad .ks{color:#d64545}.kpi.tone-good .ks{color:#22a052}
+.sumtext{border:1px solid var(--border);border-radius:14px;padding:6px 22px 14px;margin-bottom:22px;background:var(--card,var(--bg))}.sumtext h2{font-size:17px}.sumtext .hl li{margin:4px 0}
+.tops{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:22px}.topcard{border:1px solid var(--border);border-radius:14px;padding:4px 18px 12px;background:var(--card,var(--bg))}
+.topcard h3{font-size:15px}.topcard table{width:100%;border-collapse:collapse;font-size:14px}.topcard td{padding:6px 4px;border-top:1px solid var(--border)}.topcard .tn{color:var(--muted);width:22px}
+.topcard .tv{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.topcard .tp{text-align:right;color:var(--muted);font-size:12px;white-space:nowrap;width:90px}
+.topcard .tag{font-size:10.5px;border-radius:4px;padding:1px 5px;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}.mv.up{color:#17803d}.mv.down{color:#b42318}
+.golinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.golink{display:block;border:1px solid var(--border);border-radius:14px;padding:16px 18px;color:var(--text);background:var(--card,var(--bg))}
+.golink:hover{border-color:var(--accent);text-decoration:none}.golink b{display:block;color:var(--accent);font-size:16px}.golink span{display:block;color:var(--muted);font-size:13.5px;margin-top:4px}
+.dashwrap{max-width:1440px;margin:0 auto;padding:0 22px 50px}.dashwrap .page-head{padding:34px 0 14px}
+.dfilters{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;font-size:13.5px}
+.dfilter{display:inline-flex;gap:6px;align-items:center}.dflabel{color:var(--muted);font-weight:600}
+.dfilters select,.dfilters input,.dctl select{width:auto;padding:4px 8px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:13px}
+.dfilters input[type=number]{width:90px}.dfilters input[type=search]{width:150px}
+.ddrop{position:relative}.ddrop summary{list-style:none;cursor:pointer;padding:4px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);min-width:90px}.ddrop summary::-webkit-details-marker{display:none}
+.ddrop summary::after{content:" \25BE";color:var(--muted)}.ddpanel{position:absolute;z-index:20;top:calc(100% + 4px);left:0;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px;width:260px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.ddpanel input[type=search]{width:100%!important;margin-bottom:6px}.ddopt input{width:auto!important;flex:none;margin:0}.ddlist{max-height:260px;overflow:auto}.ddopt{display:flex;gap:6px;align-items:center;padding:2px 4px;border-radius:6px;cursor:pointer;font-size:13px;overflow-wrap:break-word;text-align:left}.ddopt:hover{background:var(--surface)}
+.dbtn{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:3px 10px;cursor:pointer;font:inherit;font-size:13px}.dbtn:hover{border-color:var(--accent)}a.dbtn{text-decoration:none;display:inline-block}
+.dcount{color:var(--muted);margin-left:auto}.dchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.dchips:empty{display:none}
+.dchip{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:3px 12px;font:inherit;font-size:13px;cursor:pointer}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.dtile{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;min-width:0}
+.dtile.w1{grid-column:span 1}.dtile.w2{grid-column:span 2}.dtile.w3{grid-column:span 3}.dtile.w4{grid-column:span 4}
+@media (max-width:900px){.dgrid{grid-template-columns:repeat(2,1fr)}.dtile.w3,.dtile.w4{grid-column:span 2}}
+@media (max-width:560px){.dgrid{grid-template-columns:1fr}.dtile.w1,.dtile.w2,.dtile.w3,.dtile.w4{grid-column:span 1}}
+.dthead{display:flex;align-items:center;gap:8px}.dthead h3{font-size:14.5px;margin:0;flex:1}.dmenu{padding:0 8px;line-height:1.5}.dtdesc{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.dctl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0 0;padding:8px;background:var(--surface);border-radius:8px;font-size:12.5px;color:var(--muted)}.dctl[hidden]{display:none}
+.dtbody{flex:1 0 auto;position:relative;margin-top:8px}.h-s .dtbody{height:110px}.h-m .dtbody{height:280px}.h-l .dtbody{height:420px}
+.dcanvas{position:absolute;inset:0}.dbig{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.dsub{color:var(--muted);font-size:13px}
+.dspark{height:46px;margin-top:6px;position:relative}.h-m .dspark,.h-l .dspark{height:60%}.dempty{color:var(--muted);font-size:14px;padding:30px 0;text-align:center}
+.ddelta{color:var(--muted);font-size:12.5px;margin-top:2px}.ddelta b{font-weight:700;margin-right:4px}.ddelta.dd-good b{color:#17803d}.ddelta.dd-bad b{color:#b42318}
+.dbig.drule,.dtable td.drule{border-radius:6px}.dbig.drule{display:inline-block;padding:0 8px}
+.ddrill{position:fixed;z-index:50;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;min-width:210px;max-width:300px;max-height:70vh;overflow:auto;font-size:13px}
+.ddrill .ddh{padding:6px 10px;color:var(--muted);font-size:12px;border-bottom:1px solid var(--border);margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddrill .ddh2{padding:6px 10px 2px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.ddi{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 10px;border-radius:6px;font:inherit;color:var(--text);cursor:pointer}.ddi:hover,.ddi:focus{background:var(--surface);outline:none}.ddi.ddsub{padding-left:18px}
+.dmodal{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:24px}
+.dmcard{background:var(--card);color:var(--text);border-radius:12px;width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dmhead{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap}.dmhead h3{margin:0;font-size:15px;flex:1;min-width:200px}
+.dmbody{overflow:auto;padding:0 16px 12px;min-height:120px}.dmbody table{border-collapse:collapse;width:100%;font-size:13px}.dmbody th{position:sticky;top:0;background:var(--surface);text-align:left;padding:6px 8px}.dmbody td{padding:5px 8px;border-top:1px solid var(--border);white-space:nowrap}
+.dcrumb{font-size:12px;color:var(--muted);margin-top:2px}.dcrumb button{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font:inherit}.dcrumb button:hover{text-decoration:underline}.ddopt .ddn{color:var(--muted);font-size:11.5px;margin-left:6px}
+.deditbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;border:1px dashed var(--accent);border-radius:10px;font-size:13px;color:var(--muted)}.deditbar[hidden],.dedbar[hidden]{display:none}
+.dedbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:-4px -6px 8px;padding:6px;background:var(--surface);border-radius:8px;font-size:12.5px}
+.dedbar input{flex:1;min-width:110px;padding:4px 8px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:13px}
+.dedbar select{padding:4px 6px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:12.5px}.dedbar .dbtn{padding:2px 8px}
+.dhandle{cursor:grab;user-select:none;touch-action:none;padding:0 4px;color:var(--muted);font-size:16px}.dedit .dtile{outline:1px dashed var(--border);outline-offset:2px}
+.dtile.ddragging{opacity:.4}.dtile.ddropto{outline:2px dashed var(--accent);outline-offset:2px}.dedbtn{border-color:var(--accent);color:var(--accent)}
+textarea.dtext{width:100%;min-height:110px;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;font-size:13px}
+.dask{display:inline-flex;gap:6px;align-items:center;flex:1 1 320px}.dfilters .dask input{flex:1;min-width:200px}.dask .dcount{white-space:normal}.dask .dbad{color:var(--bad,#b42318)}
+.dyaml{width:100%;min-height:50vh;margin-top:12px;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:pre}
+.dmd{font-size:14px;line-height:1.55}.dmd h4,.dmd h5,.dmd h6{margin:.3em 0 .2em}.dmd p{margin:.3em 0}.dmd ul{margin:.3em 0;padding-left:1.2em}.dmd code{background:var(--surface);padding:1px 4px;border-radius:4px;font-size:.92em}
+.dtable{position:absolute;inset:0;overflow:auto}.dtable table{border-collapse:collapse;width:100%;font-size:13px}.dtable th{position:sticky;top:0;background:var(--surface);text-align:left;font-weight:600}
+.dtable th,.dtable td{border-bottom:1px solid var(--border);padding:5px 8px;white-space:nowrap}.dtable tr.click{cursor:pointer}.dtable tr.click:hover td{background:var(--surface)}.dtable tr.on td{background:var(--accent);color:#fff}
+.dmap{position:absolute;inset:0;border-radius:8px;z-index:1}.dec{position:absolute;inset:0}
+.dzone{display:flex;flex-wrap:wrap;gap:4px;align-items:center;width:100%;padding:4px 6px;border:1px dashed var(--border);border-radius:8px;min-height:30px}.dzone.over{border-color:var(--accent);background:var(--bg)}
+.dzl{font-weight:600;margin-right:4px;min-width:62px}.dzchip{display:inline-flex;align-items:center;gap:2px;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--border);cursor:grab;color:var(--text)}
+.dzx{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 0 0 4px;font-size:14px;line-height:1}.dzpal{border-style:solid}
+.dpivot td.pc{text-align:right;cursor:pointer;font-variant-numeric:tabular-nums}.dpivot td.pc:hover{outline:2px solid var(--accent);outline-offset:-2px}.dpivot .dim{opacity:.35}
+.dpivot th.prh{text-align:left;cursor:pointer;background:var(--surface)}.dpivot th.prh.rep{border-bottom-color:transparent}.dpivot th.pch{text-align:center}
+.dpivot .ptot{font-weight:700;text-align:right;background:var(--surface)}.dpivot tr.ptotr th,.dpivot tr.ptotr td{position:sticky;bottom:0;background:var(--surface)}
+.dlegend{background:var(--bg);color:var(--text);padding:6px 8px;border-radius:8px;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.2);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;max-width:260px}
+.dlegend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}.dgrad{display:inline-block;width:90px;height:10px;border-radius:4px;background:linear-gradient(90deg,rgba(79,67,221,.08),rgba(79,67,221,.9))}
+.dmiss{width:100%;color:var(--muted);font-size:11px}
+.dtabs{display:flex;gap:2px;margin:0 0 14px;box-shadow:inset 0 -1px 0 var(--border);overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.dtab{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:9px 14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;flex:none}
+.dlink{color:var(--accent);text-decoration:none}.dlink:hover{text-decoration:underline}.dtab:hover{color:var(--text)}.dtab[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}.dtile[hidden]{display:none}
+.dfacets{position:absolute;inset:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:minmax(90px,1fr);gap:8px;overflow:auto}
+.dfacet{display:flex;flex-direction:column;min-height:0}.dfacet.dim{opacity:.35}.dfh{font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dfc{flex:1;position:relative;min-height:60px}
+.dwaffle{position:absolute;inset:0;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}.dwgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;height:min(100%,240px);aspect-ratio:1}
+.dwgrid i{border-radius:3px;cursor:pointer}.dwleg{display:flex;flex-direction:column;gap:4px;font-size:12.5px}.dwleg span{cursor:pointer}.dwleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.leaflet-tooltip{background:rgba(17,24,39,.94);color:#f9fafb;border:0;border-radius:6px;padding:6px 8px;font:12px/1.45 inherit;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.leaflet-tooltip-top:before,.leaflet-tooltip-bottom:before,.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{display:none}
+.dcount.dtrunc{color:#b45309;cursor:help}.dliveerr{border:1px solid var(--border);border-radius:8px;padding:12px}
+.dvennwrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.dvenn{width:100%;height:100%;max-height:100%}
+.charts figure.chart{margin:12px 0 4px;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;max-width:640px}
+.chartctl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--muted)}.chartctl label{display:inline-flex;gap:4px;align-items:center}
+.chartctl select,.chartctl input[type=date]{width:auto;padding:2px 6px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font:inherit;font-size:12.5px}
+.chartctl button{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:2px 9px;cursor:pointer;font:inherit;font-size:12.5px}.chartctl button:hover{border-color:var(--accent)}.chartctl [hidden]{display:none}
+.rate{display:inline-flex;gap:4px;margin-left:10px;vertical-align:middle}.rate button{background:transparent;border:1px solid var(--border);border-radius:8px;padding:0 7px;cursor:pointer;font-size:13px;line-height:1.6;opacity:.75}.rate button:hover{opacity:1}.rate button.on{border-color:var(--accent);background:var(--surface);opacity:1}
+.toolwrap{max-width:860px;margin:0 auto;padding:0 22px 50px}.toolwrap .page-head{padding:40px 0 18px}
+.hitlwrap{max-width:900px;margin:0 auto;padding:0 22px 50px}.hitlwrap .page-head{padding:40px 0 14px}
+.hitlme{margin-top:8px;font-size:13px;color:var(--muted)}
+.hitltabs{display:flex;gap:8px;align-items:center;margin:6px 0 16px;flex-wrap:wrap}.hitltabs .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.hcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin:0 0 14px}
+.hcard h3{margin:0 0 4px;font-size:17px}.hmeta{font-size:12.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.hmeta .due{color:#b45309}.hmeta .late{color:#b91c1c}.hq{white-space:pre-wrap;margin:12px 0 4px}
+.hcard details{margin-top:10px}.hcard summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.hctx{white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12.5px;margin:8px 0 0}
+.hvotes{margin:10px 0 0;padding:0;list-style:none;font-size:13px}.hvotes li{margin:3px 0}
+.hform{display:flex;flex-direction:column;gap:10px;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.hform label{font-size:13px;font-weight:600}.hform textarea,.hform input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)}
+.hform textarea{min-height:80px}.hform textarea.hedit{min-height:160px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.hchoices{display:flex;gap:8px;flex-wrap:wrap}.hchoices label{font-weight:400;border:1px solid var(--border);border-radius:999px;padding:5px 12px;cursor:pointer}
+.hchoices input{margin-right:6px}.hbtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn.reject{background:transparent;color:#b91c1c;border:1px solid #b91c1c}.herr{color:#b91c1c;font-size:13px}
+.hstatus{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle;background:var(--surface);border:1px solid var(--border)}
+.hstatus.approved{color:#047857;border-color:#047857}.hstatus.rejected{color:#b91c1c;border-color:#b91c1c}
+.htrail{font-size:12.5px;margin:8px 0 0;padding-left:18px}.htrail li{margin:2px 0}
+.toolform{display:flex;flex-direction:column;gap:16px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px}.toolform[hidden],.toolwrap .lede[hidden]{display:none}
+.backlink{display:inline-block;margin:0 0 12px;font-size:14px}
+.pbar{height:8px;border-radius:99px;background:var(--surface);border:1px solid var(--border);overflow:hidden;margin:10px 0 4px}.pbar>div{height:100%;width:0;background:var(--accent);transition:width .4s}.pbar[hidden]{display:none}
+.tf label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}.tf .help{font-size:12.5px;color:var(--muted);margin-top:5px}
+.tf input[type=text],.tf input[type=url],.tf input[type=password],.tf select,.tf textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+.tf textarea{min-height:90px;resize:vertical}.tf .req{color:#b91c1c;margin-left:3px}.tf[hidden],.tfgroup[hidden]{display:none}
+.tfgroup{border:1px solid var(--border);border-radius:12px;padding:10px 14px}.tfgroup>summary{cursor:pointer;font-weight:600;font-size:14px}.tfgroup .tfg{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.drop{border:2px dashed var(--border);border-radius:12px;padding:22px;text-align:center;color:var(--muted);cursor:pointer}.drop.over{border-color:var(--accent);color:var(--text)}.drop b{color:var(--text)}
+.toolnote{font-size:12.5px;color:var(--muted)}.toolerr{color:#b91c1c;font-size:14px}
+.runbox{margin-top:22px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}.runbox[hidden]{display:none}
+.runhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.runstate{font-weight:650}
+.runstate.ok{color:#17803d}.runstate.bad{color:#b42318}.runlog{margin:14px 0 0;max-height:260px;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}.count{border:1px solid var(--border);border-radius:12px;padding:8px 14px;font-size:13.5px}.count b{font-size:20px;display:block}
+.count.tone-good b,.tone-good{color:#17803d}.count.tone-warn b,.tone-warn{color:#b45309}.count.tone-bad b,.tone-bad{color:#b42318}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.check{border:1px solid var(--border);border-radius:99px;padding:2px 10px;font-size:13px}.rsummary{margin:6px 0 10px}.rsummary p{margin:0 0 8px}
+.rtable{overflow-x:auto;margin-top:10px}.rtable table{border-collapse:collapse;width:100%;font-size:13.5px}.rtable th,.rtable td{border-bottom:1px solid var(--border);padding:7px 8px;text-align:left;vertical-align:top}
+.rtable td ul{margin:0;padding-left:16px}.rfilter{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.rfilter .chip.on{border-color:var(--accent);color:var(--text)}
+.runactions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
+.chatwrap{max-width:820px;margin:0 auto;padding:0 22px 40px;display:flex;flex-direction:column;min-height:calc(100vh - 170px)}
+.chatwrap .page-head{padding:40px 0 18px}.chatlog{flex:1;display:flex;flex-direction:column;gap:14px;padding:6px 0 20px}
+.msg{max-width:88%;padding:12px 16px;border-radius:16px;border:1px solid var(--border);background:var(--card);font-size:15.5px;line-height:1.6;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--accent);border-color:var(--accent);color:#fff;white-space:pre-wrap}
+.msg.bot p{margin:0 0 10px}.msg.bot p:last-child{margin:0}.msg.bot ul,.msg.bot ol{margin:0 0 10px;padding-left:22px}
+.msg.bot pre{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;overflow:auto;font-size:13.5px}
+.msg.bot code{background:var(--surface);border-radius:5px;padding:1px 5px;font-size:.9em}.msg.bot pre code{background:none;padding:0}
+.msg.bot .tbl{overflow-x:auto;margin:0 0 10px}.msg.bot table{border-collapse:collapse;font-size:14px;width:max-content;max-width:none}.msg.bot th,.msg.bot td{border:1px solid var(--border);padding:5px 10px;text-align:left;vertical-align:top;overflow-wrap:normal}.msg.bot th{background:var(--surface);font-weight:600}
+.msg.bot h3,.msg.bot h4{font-size:16px;margin:12px 0 6px}.msg .meta{margin-top:8px;font-size:12.5px;color:var(--muted)}
+.msg.err{border-color:#fca5a5;background:#fef2f2;color:#991b1b}.thinking{color:var(--muted);font-style:italic}
+.sharebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.sharebar .chip{font-size:12.5px;padding:4px 10px}
+.sharebar[hidden],.sharelink[hidden]{display:none}.sharenote{font-size:12.5px;color:var(--muted)}.sharenote.err{color:#b91c1c}
+.sharelink{display:flex;gap:6px;align-items:center;flex-basis:100%}.sharelink input{flex:1;min-width:0;padding:5px 8px;font:inherit;font-size:12.5px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}
+.msg.note{align-self:center;max-width:100%;background:var(--surface);color:var(--muted);font-size:13.5px;text-align:center}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.askbar{position:sticky;bottom:0;background:var(--bg);padding:12px 0 6px;display:flex;gap:10px;align-items:flex-end;border-top:1px solid var(--border)}
+.askbar textarea{flex:1;min-height:48px;max-height:180px;resize:vertical;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:15.5px}
+.embedlink{display:inline-block;background:none;border:0;padding:0;margin-top:10px;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}.embedlink:hover{color:var(--accent)}
+dialog.embeddlg{max-width:640px;width:calc(100% - 32px);border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);padding:20px 22px}dialog.embeddlg::backdrop{background:rgba(15,23,42,.45)}
+.embeddlg h2{font-size:18px;margin:0 0 6px}.embeddlg p{font-size:13.5px;color:var(--muted);margin:6px 0 8px}.embeddlg code{font-size:12.5px}.embeddlg .row{display:flex;gap:8px;margin:6px 0 14px}
+.embeddlg textarea{width:100%;box-sizing:border-box;font:12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);resize:vertical}
+html.embed header.nav,html.embed .site-foot,html.embed .preview-banner,html.embed .chatwrap .page-head,html.embed .embedlink{display:none}
+html.embed .chatwrap{max-width:none;min-height:100vh;padding:0 14px 6px}html.embed .chatlog{padding-top:14px}html.embed .msg{font-size:14.5px;max-width:94%}html.embed .askbar textarea{font-size:14.5px;min-height:42px}
+.site-foot{border-top:1px solid var(--border);padding:28px 0 40px;color:var(--muted);font-size:14px}.site-foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+</style>
+</head>
+<body>
+
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html">Refund decision audit trail</a>
+  <nav class="links">
+  <button class="theme-btn" type="button" id="theme-btn" aria-label="Switch light or dark mode">&#9680;</button></nav>
+</div></header>
+<main>
+
+<div class="wrap">
+  <div class="page-head"><div class="eyebrow">Compliance audit trail</div><h1>Refund decision audit trail</h1><div class="lede">For every refund_decision output the pipeline stores the prompt version, model and version, input asset versions, retrieved context IDs, tool calls, token cost, final decision and human approver. Search a refund ID to get its full record; records are kept 7 years in s3://audit/refunds/.</div></div>
+  <div class="toolbar">
+    <input class="search" id="q" type="search" placeholder="Search 72 refund decisions…" aria-label="Search">
+    <select class="sort" id="sort" aria-label="Sort"><option value="decided-at">Decided At</option><option value="amount-usd">Amount Usd</option><option value="token-cost-usd">Token Cost Usd</option></select>
+  </div>
+  <div class="toolbar" data-filter="decision"><span class="muted small">Decision:</span><button class="chip on" type="button" data-value="">All</button><button class="chip" type="button" data-value="approve">approve</button><button class="chip" type="button" data-value="deny">deny</button><button class="chip" type="button" data-value="escalate">escalate</button></div><div class="toolbar" data-filter="model"><span class="muted small">Model:</span><button class="chip on" type="button" data-value="">All</button><button class="chip" type="button" data-value="claude-opus-5-5 (2026-11-12)">claude-opus-5-5 (2026-11-12)</button><button class="chip" type="button" data-value="claude-sonnet-5-5 (2026-10-01)">claude-sonnet-5-5 (2026-10-01)</button></div><div class="toolbar" data-filter="prompt-version"><span class="muted small">Prompt Version:</span><button class="chip on" type="button" data-value="">All</button><button class="chip" type="button" data-value="refund_v3">refund_v3</button><button class="chip" type="button" data-value="refund_v4">refund_v4</button></div><div class="toolbar" data-filter="human-approver"><span class="muted small">Human Approver:</span><button class="chip on" type="button" data-value="">All</button><button class="chip" type="button" data-value="Aiko Tanabe">Aiko Tanabe</button><button class="chip" type="button" data-value="Diego Paredes">Diego Paredes</button><button class="chip" type="button" data-value="Elliot Brandt">Elliot Brandt</button><button class="chip" type="button" data-value="Lena Hoffmann">Lena Hoffmann</button><button class="chip" type="button" data-value="Marcus Oyelaran">Marcus Oyelaran</button><button class="chip" type="button" data-value="Noor Haddad">Noor Haddad</button><button class="chip" type="button" data-value="Priya Nandakumar">Priya Nandakumar</button><button class="chip" type="button" data-value="Sam Whitfield">Sam Whitfield</button><button class="chip" type="button" data-value="none (auto)">none (auto)</button></div>
+  <div class="cards" id="cards">
+  
+    <a class="card" href="items/rf-202673604.html" data-text="rf-202673604 2026-12-10 07:00 deny $1,927.62 for globex  globex 1,927.62 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1219, customers@403, refund_policy@v12 kb_6322, kb_1553, kb_1032 get_order, get_refund_policy, issue_refund 7,266 0.03 priya nandakumar s3://audit/refunds/2026/12/10/rf-202673604.json" data-decision="deny" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="Priya Nandakumar" data-sort-decided-at="2026-12-10 07:00" data-sort-amount-usd="1927.62" data-sort-token-cost-usd="0.0325">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202673604</h3><span class="badge">deny</span></div>
+        <div class="muted small">2026-12-10 07:00</div>
+        <div>Deny $1,927.62 for Globex</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Globex</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">1,927.62</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1219, customers@403, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_6322, kb_1553, kb_1032</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">7,266</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Priya Nandakumar</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/12/10/RF-202673604.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202689383.html" data-text="rf-202689383 2026-12-07 16:00 escalate $3,073.26 for cyberdyne labs  cyberdyne labs 3,073.26 refund_v4 claude-opus-5-5 (2026-11-12) orders@1200, customers@436, refund_policy@v12 kb_9393, kb_4354 get_order, get_refund_policy, issue_refund 5,326 0.02 aiko tanabe s3://audit/refunds/2026/12/07/rf-202689383.json" data-decision="escalate" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v4" data-human-approver="Aiko Tanabe" data-sort-decided-at="2026-12-07 16:00" data-sort-amount-usd="3073.26" data-sort-token-cost-usd="0.0221">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202689383</h3><span class="badge">escalate</span></div>
+        <div class="muted small">2026-12-07 16:00</div>
+        <div>Escalate $3,073.26 for Cyberdyne Labs</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Cyberdyne Labs</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">3,073.26</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1200, customers@436, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_9393, kb_4354</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">5,326</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Aiko Tanabe</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/12/07/RF-202689383.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202616799.html" data-text="rf-202616799 2026-12-04 23:00 approve $25.60 for cyberdyne labs  cyberdyne labs 25.6 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1236, customers@442, refund_policy@v12 kb_3112, kb_5852 get_order, get_customer_history, get_refund_policy 8,082 0.03 none (auto) s3://audit/refunds/2026/12/04/rf-202616799.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="none (auto)" data-sort-decided-at="2026-12-04 23:00" data-sort-amount-usd="25.6" data-sort-token-cost-usd="0.0278">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202616799</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-12-04 23:00</div>
+        <div>Approve $25.60 for Cyberdyne Labs</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Cyberdyne Labs</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">25.6</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1236, customers@442, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_3112, kb_5852</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,082</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/12/04/RF-202616799.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202657815.html" data-text="rf-202657815 2026-12-04 07:00 approve $3,261.21 for wayne logistics  wayne logistics 3,261.21 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1204, customers@457, refund_policy@v12 kb_8634, kb_5432, kb_6597, kb_1548 get_order, get_refund_policy, issue_refund 9,257 0.04 noor haddad s3://audit/refunds/2026/12/04/rf-202657815.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="Noor Haddad" data-sort-decided-at="2026-12-04 07:00" data-sort-amount-usd="3261.21" data-sort-token-cost-usd="0.0364">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202657815</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-12-04 07:00</div>
+        <div>Approve $3,261.21 for Wayne Logistics</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Wayne Logistics</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">3,261.21</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1204, customers@457, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_8634, kb_5432, kb_6597, kb_1548</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">9,257</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.04</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Noor Haddad</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/12/04/RF-202657815.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202639934.html" data-text="rf-202639934 2026-12-04 01:00 approve $1,934.08 for vandelay imports  vandelay imports 1,934.08 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1238, customers@417, refund_policy@v12 kb_6192, kb_2836, kb_1480, kb_9486 get_order, get_customer_history, get_refund_policy 4,743 0.02 elliot brandt s3://audit/refunds/2026/12/04/rf-202639934.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="Elliot Brandt" data-sort-decided-at="2026-12-04 01:00" data-sort-amount-usd="1934.08" data-sort-token-cost-usd="0.0207">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202639934</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-12-04 01:00</div>
+        <div>Approve $1,934.08 for Vandelay Imports</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Vandelay Imports</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">1,934.08</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1238, customers@417, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_6192, kb_2836, kb_1480, kb_9486</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">4,743</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Elliot Brandt</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/12/04/RF-202639934.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202624800.html" data-text="rf-202624800 2026-12-03 21:00 deny $863.38 for tyrell systems  tyrell systems 863.38 refund_v4 claude-opus-5-5 (2026-11-12) orders@1270, customers@401, refund_policy@v12 kb_6395, kb_1034, kb_7895, kb_6890 get_order, get_refund_policy 4,489 0.02 aiko tanabe s3://audit/refunds/2026/12/03/rf-202624800.json" data-decision="deny" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v4" data-human-approver="Aiko Tanabe" data-sort-decided-at="2026-12-03 21:00" data-sort-amount-usd="863.38" data-sort-token-cost-usd="0.0238">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202624800</h3><span class="badge">deny</span></div>
+        <div class="muted small">2026-12-03 21:00</div>
+        <div>Deny $863.38 for Tyrell Systems</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Tyrell Systems</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">863.38</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1270, customers@401, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_6395, kb_1034, kb_7895, kb_6890</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">4,489</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Aiko Tanabe</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/12/03/RF-202624800.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202680388.html" data-text="rf-202680388 2026-12-01 14:00 approve $76.43 for vandelay imports  vandelay imports 76.43 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1275, customers@456, refund_policy@v12 kb_2232, kb_6748 get_order, get_customer_history, get_refund_policy 8,655 0.03 none (auto) s3://audit/refunds/2026/12/01/rf-202680388.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="none (auto)" data-sort-decided-at="2026-12-01 14:00" data-sort-amount-usd="76.43" data-sort-token-cost-usd="0.0296">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202680388</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-12-01 14:00</div>
+        <div>Approve $76.43 for Vandelay Imports</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Vandelay Imports</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">76.43</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1275, customers@456, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_2232, kb_6748</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,655</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/12/01/RF-202680388.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202617025.html" data-text="rf-202617025 2026-11-30 12:00 deny $836.11 for soylent foods  soylent foods 836.11 refund_v4 claude-opus-5-5 (2026-11-12) orders@1270, customers@417, refund_policy@v12 kb_5156, kb_5032, kb_3316 get_order, get_refund_policy 5,202 0.03 lena hoffmann s3://audit/refunds/2026/11/30/rf-202617025.json" data-decision="deny" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v4" data-human-approver="Lena Hoffmann" data-sort-decided-at="2026-11-30 12:00" data-sort-amount-usd="836.11" data-sort-token-cost-usd="0.025">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202617025</h3><span class="badge">deny</span></div>
+        <div class="muted small">2026-11-30 12:00</div>
+        <div>Deny $836.11 for Soylent Foods</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Soylent Foods</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">836.11</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1270, customers@417, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_5156, kb_5032, kb_3316</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">5,202</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Lena Hoffmann</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/30/RF-202617025.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202653272.html" data-text="rf-202653272 2026-11-29 04:00 approve $223.54 for acme corp  acme corp 223.54 refund_v4 claude-opus-5-5 (2026-11-12) orders@1258, customers@447, refund_policy@v12 kb_1875, kb_1924 get_order, get_refund_policy, issue_refund 7,307 0.03 none (auto) s3://audit/refunds/2026/11/29/rf-202653272.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v4" data-human-approver="none (auto)" data-sort-decided-at="2026-11-29 04:00" data-sort-amount-usd="223.54" data-sort-token-cost-usd="0.0314">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202653272</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-29 04:00</div>
+        <div>Approve $223.54 for Acme Corp</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Acme Corp</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">223.54</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1258, customers@447, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_1875, kb_1924</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">7,307</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/29/RF-202653272.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202693148.html" data-text="rf-202693148 2026-11-26 22:00 approve $108.86 for wayne logistics  wayne logistics 108.86 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1245, customers@432, refund_policy@v12 kb_7105, kb_8021 get_order, get_refund_policy, issue_refund 4,894 0.02 none (auto) s3://audit/refunds/2026/11/26/rf-202693148.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="none (auto)" data-sort-decided-at="2026-11-26 22:00" data-sort-amount-usd="108.86" data-sort-token-cost-usd="0.0187">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202693148</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-26 22:00</div>
+        <div>Approve $108.86 for Wayne Logistics</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Wayne Logistics</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">108.86</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1245, customers@432, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_7105, kb_8021</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">4,894</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/26/RF-202693148.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202668739.html" data-text="rf-202668739 2026-11-25 11:00 escalate $2,517.35 for stark supply  stark supply 2,517.35 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1287, customers@400, refund_policy@v12 kb_6989, kb_8499, kb_9772, kb_7403 get_order, get_refund_policy, issue_refund 4,307 0.02 elliot brandt s3://audit/refunds/2026/11/25/rf-202668739.json" data-decision="escalate" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="Elliot Brandt" data-sort-decided-at="2026-11-25 11:00" data-sort-amount-usd="2517.35" data-sort-token-cost-usd="0.0174">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202668739</h3><span class="badge">escalate</span></div>
+        <div class="muted small">2026-11-25 11:00</div>
+        <div>Escalate $2,517.35 for Stark Supply</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Stark Supply</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">2,517.35</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1287, customers@400, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_6989, kb_8499, kb_9772, kb_7403</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">4,307</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Elliot Brandt</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/25/RF-202668739.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202692202.html" data-text="rf-202692202 2026-11-25 09:00 approve $1,594.88 for tyrell systems  tyrell systems 1,594.88 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1300, customers@411, refund_policy@v12 kb_7211, kb_9306, kb_6820, kb_8589 get_order, get_customer_history, get_refund_policy 8,204 0.03 sam whitfield s3://audit/refunds/2026/11/25/rf-202692202.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="Sam Whitfield" data-sort-decided-at="2026-11-25 09:00" data-sort-amount-usd="1594.88" data-sort-token-cost-usd="0.032">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202692202</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-25 09:00</div>
+        <div>Approve $1,594.88 for Tyrell Systems</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Tyrell Systems</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">1,594.88</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1300, customers@411, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_7211, kb_9306, kb_6820, kb_8589</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,204</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Sam Whitfield</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/25/RF-202692202.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202635044.html" data-text="rf-202635044 2026-11-24 11:00 approve $44.07 for massive dynamic  massive dynamic 44.07 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1291, customers@401, refund_policy@v12 kb_4649, kb_3730, kb_5553 get_order, get_customer_history, get_refund_policy 3,221 0.01 none (auto) s3://audit/refunds/2026/11/24/rf-202635044.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="none (auto)" data-sort-decided-at="2026-11-24 11:00" data-sort-amount-usd="44.07" data-sort-token-cost-usd="0.0134">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202635044</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-24 11:00</div>
+        <div>Approve $44.07 for Massive Dynamic</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Massive Dynamic</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">44.07</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1291, customers@401, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_4649, kb_3730, kb_5553</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">3,221</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.01</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/24/RF-202635044.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202625716.html" data-text="rf-202625716 2026-11-21 10:00 approve $24.44 for globex  globex 24.44 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1217, customers@436, refund_policy@v12 kb_8765, kb_9963, kb_3744 get_order, get_customer_history, get_refund_policy 7,181 0.03 none (auto) s3://audit/refunds/2026/11/21/rf-202625716.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="none (auto)" data-sort-decided-at="2026-11-21 10:00" data-sort-amount-usd="24.44" data-sort-token-cost-usd="0.0272">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202625716</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-21 10:00</div>
+        <div>Approve $24.44 for Globex</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Globex</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">24.44</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1217, customers@436, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_8765, kb_9963, kb_3744</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">7,181</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/21/RF-202625716.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202621490.html" data-text="rf-202621490 2026-11-20 01:00 approve $857.32 for tyrell systems  tyrell systems 857.32 refund_v4 claude-opus-5-5 (2026-11-12) orders@1243, customers@414, refund_policy@v12 kb_1759, kb_3780 get_order, get_customer_history, get_refund_policy 4,962 0.02 sam whitfield s3://audit/refunds/2026/11/20/rf-202621490.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v4" data-human-approver="Sam Whitfield" data-sort-decided-at="2026-11-20 01:00" data-sort-amount-usd="857.32" data-sort-token-cost-usd="0.0239">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202621490</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-20 01:00</div>
+        <div>Approve $857.32 for Tyrell Systems</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Tyrell Systems</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">857.32</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1243, customers@414, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_1759, kb_3780</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">4,962</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Sam Whitfield</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/20/RF-202621490.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202693747.html" data-text="rf-202693747 2026-11-18 17:00 approve $3,233.21 for oscorp parts  oscorp parts 3,233.21 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1243, customers@417, refund_policy@v12 kb_7637, kb_3023, kb_8012 get_order, get_refund_policy 5,402 0.02 aiko tanabe s3://audit/refunds/2026/11/18/rf-202693747.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="Aiko Tanabe" data-sort-decided-at="2026-11-18 17:00" data-sort-amount-usd="3233.21" data-sort-token-cost-usd="0.0235">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202693747</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-18 17:00</div>
+        <div>Approve $3,233.21 for Oscorp Parts</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Oscorp Parts</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">3,233.21</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1243, customers@417, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_7637, kb_3023, kb_8012</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">5,402</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Aiko Tanabe</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/18/RF-202693747.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202688055.html" data-text="rf-202688055 2026-11-17 13:00 approve $63.71 for vandelay imports  vandelay imports 63.71 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1229, customers@455, refund_policy@v12 kb_1013, kb_5560, kb_2562 get_order, get_refund_policy, issue_refund 7,574 0.03 none (auto) s3://audit/refunds/2026/11/17/rf-202688055.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="none (auto)" data-sort-decided-at="2026-11-17 13:00" data-sort-amount-usd="63.71" data-sort-token-cost-usd="0.0324">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202688055</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-17 13:00</div>
+        <div>Approve $63.71 for Vandelay Imports</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Vandelay Imports</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">63.71</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1229, customers@455, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_1013, kb_5560, kb_2562</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">7,574</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/17/RF-202688055.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202688531.html" data-text="rf-202688531 2026-11-17 07:00 approve $770.87 for acme corp  acme corp 770.87 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1275, customers@436, refund_policy@v12 kb_1877, kb_9648, kb_8880 get_order, get_refund_policy, issue_refund 5,921 0.03 aiko tanabe s3://audit/refunds/2026/11/17/rf-202688531.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="Aiko Tanabe" data-sort-decided-at="2026-11-17 07:00" data-sort-amount-usd="770.87" data-sort-token-cost-usd="0.0262">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202688531</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-17 07:00</div>
+        <div>Approve $770.87 for Acme Corp</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Acme Corp</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">770.87</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1275, customers@436, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_1877, kb_9648, kb_8880</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">5,921</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Aiko Tanabe</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/17/RF-202688531.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202699018.html" data-text="rf-202699018 2026-11-16 08:00 approve $35.07 for globex  globex 35.07 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1205, customers@458, refund_policy@v12 kb_3971, kb_6995 get_order, get_refund_policy 3,704 0.02 none (auto) s3://audit/refunds/2026/11/16/rf-202699018.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="none (auto)" data-sort-decided-at="2026-11-16 08:00" data-sort-amount-usd="35.07" data-sort-token-cost-usd="0.0166">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202699018</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-16 08:00</div>
+        <div>Approve $35.07 for Globex</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Globex</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">35.07</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1205, customers@458, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_3971, kb_6995</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">3,704</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/16/RF-202699018.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202660565.html" data-text="rf-202660565 2026-11-16 03:00 approve $695.23 for wayne logistics  wayne logistics 695.23 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1237, customers@424, refund_policy@v12 kb_1084, kb_1114, kb_5773, kb_7020 get_order, get_refund_policy 7,723 0.03 priya nandakumar s3://audit/refunds/2026/11/16/rf-202660565.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="Priya Nandakumar" data-sort-decided-at="2026-11-16 03:00" data-sort-amount-usd="695.23" data-sort-token-cost-usd="0.0295">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202660565</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-16 03:00</div>
+        <div>Approve $695.23 for Wayne Logistics</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Wayne Logistics</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">695.23</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1237, customers@424, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_1084, kb_1114, kb_5773, kb_7020</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">7,723</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Priya Nandakumar</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/16/RF-202660565.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202633827.html" data-text="rf-202633827 2026-11-15 13:00 approve $92.68 for wonka industries  wonka industries 92.68 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1300, customers@405, refund_policy@v12 kb_2814, kb_8212, kb_5810 get_order, get_refund_policy 3,144 0.01 none (auto) s3://audit/refunds/2026/11/15/rf-202633827.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="none (auto)" data-sort-decided-at="2026-11-15 13:00" data-sort-amount-usd="92.68" data-sort-token-cost-usd="0.0126">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202633827</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-15 13:00</div>
+        <div>Approve $92.68 for Wonka Industries</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Wonka Industries</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">92.68</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1300, customers@405, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_2814, kb_8212, kb_5810</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">3,144</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.01</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/15/RF-202633827.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202671327.html" data-text="rf-202671327 2026-11-08 23:00 escalate $4,199.75 for wonka industries  wonka industries 4,199.75 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1276, customers@456, refund_policy@v12 kb_8745, kb_9319 get_order, get_customer_history, get_refund_policy 4,546 0.02 elliot brandt s3://audit/refunds/2026/11/08/rf-202671327.json" data-decision="escalate" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="Elliot Brandt" data-sort-decided-at="2026-11-08 23:00" data-sort-amount-usd="4199.75" data-sort-token-cost-usd="0.0172">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202671327</h3><span class="badge">escalate</span></div>
+        <div class="muted small">2026-11-08 23:00</div>
+        <div>Escalate $4,199.75 for Wonka Industries</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Wonka Industries</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">4,199.75</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1276, customers@456, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_8745, kb_9319</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">4,546</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Elliot Brandt</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/08/RF-202671327.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202696804.html" data-text="rf-202696804 2026-11-08 11:00 approve $48.07 for massive dynamic  massive dynamic 48.07 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1251, customers@401, refund_policy@v12 kb_9417, kb_1905, kb_7846 get_order, get_refund_policy, issue_refund 9,287 0.03 none (auto) s3://audit/refunds/2026/11/08/rf-202696804.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="none (auto)" data-sort-decided-at="2026-11-08 11:00" data-sort-amount-usd="48.07" data-sort-token-cost-usd="0.0329">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202696804</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-08 11:00</div>
+        <div>Approve $48.07 for Massive Dynamic</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Massive Dynamic</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">48.07</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1251, customers@401, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_9417, kb_1905, kb_7846</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">9,287</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/08/RF-202696804.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202654534.html" data-text="rf-202654534 2026-11-07 17:00 deny $1,258.79 for hooli  hooli 1,258.79 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1200, customers@427, refund_policy@v12 kb_4233, kb_5731, kb_8179 get_order, get_refund_policy, issue_refund 7,912 0.03 priya nandakumar s3://audit/refunds/2026/11/07/rf-202654534.json" data-decision="deny" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="Priya Nandakumar" data-sort-decided-at="2026-11-07 17:00" data-sort-amount-usd="1258.79" data-sort-token-cost-usd="0.0329">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202654534</h3><span class="badge">deny</span></div>
+        <div class="muted small">2026-11-07 17:00</div>
+        <div>Deny $1,258.79 for Hooli</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Hooli</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">1,258.79</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1200, customers@427, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_4233, kb_5731, kb_8179</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">7,912</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Priya Nandakumar</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/07/RF-202654534.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202639469.html" data-text="rf-202639469 2026-11-07 14:00 escalate $755.89 for stark supply  stark supply 755.89 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1237, customers@452, refund_policy@v12 kb_6495, kb_5744, kb_1217 get_order, get_customer_history, get_refund_policy 5,679 0.02 marcus oyelaran s3://audit/refunds/2026/11/07/rf-202639469.json" data-decision="escalate" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="Marcus Oyelaran" data-sort-decided-at="2026-11-07 14:00" data-sort-amount-usd="755.89" data-sort-token-cost-usd="0.0217">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202639469</h3><span class="badge">escalate</span></div>
+        <div class="muted small">2026-11-07 14:00</div>
+        <div>Escalate $755.89 for Stark Supply</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Stark Supply</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">755.89</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1237, customers@452, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_6495, kb_5744, kb_1217</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">5,679</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Marcus Oyelaran</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/07/RF-202639469.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202656060.html" data-text="rf-202656060 2026-11-07 14:00 approve $3,876.94 for hooli  hooli 3,876.94 refund_v4 claude-opus-5-5 (2026-11-12) orders@1237, customers@422, refund_policy@v12 kb_5713, kb_7486 get_order, get_customer_history, get_refund_policy 6,280 0.03 sam whitfield s3://audit/refunds/2026/11/07/rf-202656060.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v4" data-human-approver="Sam Whitfield" data-sort-decided-at="2026-11-07 14:00" data-sort-amount-usd="3876.94" data-sort-token-cost-usd="0.0259">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202656060</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-07 14:00</div>
+        <div>Approve $3,876.94 for Hooli</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Hooli</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">3,876.94</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1237, customers@422, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_5713, kb_7486</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">6,280</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Sam Whitfield</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/07/RF-202656060.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202659446.html" data-text="rf-202659446 2026-11-06 18:00 approve $316.06 for umbrella retail  umbrella retail 316.06 refund_v4 claude-opus-5-5 (2026-11-12) orders@1244, customers@437, refund_policy@v12 kb_2115, kb_5200, kb_2664, kb_7965 get_order, get_refund_policy, issue_refund 5,423 0.02 none (auto) s3://audit/refunds/2026/11/06/rf-202659446.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v4" data-human-approver="none (auto)" data-sort-decided-at="2026-11-06 18:00" data-sort-amount-usd="316.06" data-sort-token-cost-usd="0.024">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202659446</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-06 18:00</div>
+        <div>Approve $316.06 for Umbrella Retail</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Umbrella Retail</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">316.06</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1244, customers@437, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_2115, kb_5200, kb_2664, kb_7965</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">5,423</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/06/RF-202659446.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202623647.html" data-text="rf-202623647 2026-11-03 06:00 approve $692.62 for wayne logistics  wayne logistics 692.62 refund_v4 claude-sonnet-5-5 (2026-10-01) orders@1288, customers@414, refund_policy@v12 kb_3981, kb_1995 get_order, get_refund_policy, issue_refund 5,605 0.02 marcus oyelaran s3://audit/refunds/2026/11/03/rf-202623647.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v4" data-human-approver="Marcus Oyelaran" data-sort-decided-at="2026-11-03 06:00" data-sort-amount-usd="692.62" data-sort-token-cost-usd="0.0216">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202623647</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-11-03 06:00</div>
+        <div>Approve $692.62 for Wayne Logistics</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Wayne Logistics</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">692.62</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v4</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1288, customers@414, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_3981, kb_1995</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">5,605</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Marcus Oyelaran</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/11/03/RF-202623647.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202626049.html" data-text="rf-202626049 2026-10-31 11:00 deny $4,301.74 for umbrella retail  umbrella retail 4,301.74 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1298, customers@432, refund_policy@v12 kb_7942, kb_6656 get_order, get_refund_policy 3,911 0.02 marcus oyelaran s3://audit/refunds/2026/10/31/rf-202626049.json" data-decision="deny" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="Marcus Oyelaran" data-sort-decided-at="2026-10-31 11:00" data-sort-amount-usd="4301.74" data-sort-token-cost-usd="0.0199">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202626049</h3><span class="badge">deny</span></div>
+        <div class="muted small">2026-10-31 11:00</div>
+        <div>Deny $4,301.74 for Umbrella Retail</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Umbrella Retail</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">4,301.74</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1298, customers@432, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_7942, kb_6656</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">3,911</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Marcus Oyelaran</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/31/RF-202626049.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202661284.html" data-text="rf-202661284 2026-10-28 22:00 approve $78.06 for cyberdyne labs  cyberdyne labs 78.06 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1236, customers@451, refund_policy@v12 kb_1496, kb_3431, kb_4237, kb_7281 get_order, get_refund_policy 8,304 0.03 none (auto) s3://audit/refunds/2026/10/28/rf-202661284.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-10-28 22:00" data-sort-amount-usd="78.06" data-sort-token-cost-usd="0.0309">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202661284</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-28 22:00</div>
+        <div>Approve $78.06 for Cyberdyne Labs</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Cyberdyne Labs</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">78.06</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1236, customers@451, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_1496, kb_3431, kb_4237, kb_7281</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,304</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/28/RF-202661284.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202682885.html" data-text="rf-202682885 2026-10-28 19:00 escalate $337.25 for cyberdyne labs  cyberdyne labs 337.25 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1242, customers@415, refund_policy@v12 kb_4530, kb_6482, kb_4374, kb_8663 get_order, get_refund_policy, issue_refund 7,407 0.03 marcus oyelaran s3://audit/refunds/2026/10/28/rf-202682885.json" data-decision="escalate" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="Marcus Oyelaran" data-sort-decided-at="2026-10-28 19:00" data-sort-amount-usd="337.25" data-sort-token-cost-usd="0.0312">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202682885</h3><span class="badge">escalate</span></div>
+        <div class="muted small">2026-10-28 19:00</div>
+        <div>Escalate $337.25 for Cyberdyne Labs</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Cyberdyne Labs</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">337.25</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1242, customers@415, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_4530, kb_6482, kb_4374, kb_8663</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">7,407</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Marcus Oyelaran</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/28/RF-202682885.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202680095.html" data-text="rf-202680095 2026-10-28 04:00 approve $1,478.16 for wayne logistics  wayne logistics 1,478.16 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1220, customers@407, refund_policy@v12 kb_4984, kb_7942 get_order, get_refund_policy 5,238 0.02 diego paredes s3://audit/refunds/2026/10/28/rf-202680095.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="Diego Paredes" data-sort-decided-at="2026-10-28 04:00" data-sort-amount-usd="1478.16" data-sort-token-cost-usd="0.0227">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202680095</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-28 04:00</div>
+        <div>Approve $1,478.16 for Wayne Logistics</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Wayne Logistics</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">1,478.16</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1220, customers@407, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_4984, kb_7942</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">5,238</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Diego Paredes</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/28/RF-202680095.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202694964.html" data-text="rf-202694964 2026-10-27 19:00 deny $126.64 for globex  globex 126.64 refund_v3 claude-opus-5-5 (2026-11-12) orders@1231, customers@440, refund_policy@v12 kb_2092, kb_8347, kb_2524 get_order, get_refund_policy 5,196 0.02 none (auto) s3://audit/refunds/2026/10/27/rf-202694964.json" data-decision="deny" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-10-27 19:00" data-sort-amount-usd="126.64" data-sort-token-cost-usd="0.0213">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202694964</h3><span class="badge">deny</span></div>
+        <div class="muted small">2026-10-27 19:00</div>
+        <div>Deny $126.64 for Globex</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Globex</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">126.64</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1231, customers@440, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_2092, kb_8347, kb_2524</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">5,196</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/27/RF-202694964.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202617442.html" data-text="rf-202617442 2026-10-27 15:00 approve $32.45 for wonka industries  wonka industries 32.45 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1282, customers@428, refund_policy@v12 kb_3962, kb_2038, kb_2289, kb_5354 get_order, get_refund_policy, issue_refund 4,693 0.02 none (auto) s3://audit/refunds/2026/10/27/rf-202617442.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-10-27 15:00" data-sort-amount-usd="32.45" data-sort-token-cost-usd="0.0205">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202617442</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-27 15:00</div>
+        <div>Approve $32.45 for Wonka Industries</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Wonka Industries</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">32.45</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1282, customers@428, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_3962, kb_2038, kb_2289, kb_5354</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">4,693</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/27/RF-202617442.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202680383.html" data-text="rf-202680383 2026-10-26 14:00 approve $102.37 for pied piper  pied piper 102.37 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1254, customers@422, refund_policy@v12 kb_3708, kb_2878, kb_5370 get_order, get_refund_policy, issue_refund 6,072 0.02 none (auto) s3://audit/refunds/2026/10/26/rf-202680383.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-10-26 14:00" data-sort-amount-usd="102.37" data-sort-token-cost-usd="0.0235">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202680383</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-26 14:00</div>
+        <div>Approve $102.37 for Pied Piper</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Pied Piper</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">102.37</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1254, customers@422, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_3708, kb_2878, kb_5370</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">6,072</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/26/RF-202680383.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202639168.html" data-text="rf-202639168 2026-10-26 07:00 approve $84.62 for pied piper  pied piper 84.62 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1276, customers@426, refund_policy@v12 kb_9473, kb_9682, kb_8317 get_order, get_refund_policy 5,168 0.02 none (auto) s3://audit/refunds/2026/10/26/rf-202639168.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-10-26 07:00" data-sort-amount-usd="84.62" data-sort-token-cost-usd="0.019">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202639168</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-26 07:00</div>
+        <div>Approve $84.62 for Pied Piper</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Pied Piper</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">84.62</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1276, customers@426, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_9473, kb_9682, kb_8317</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">5,168</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/26/RF-202639168.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202615246.html" data-text="rf-202615246 2026-10-24 23:00 approve $655.52 for massive dynamic  massive dynamic 655.52 refund_v3 claude-opus-5-5 (2026-11-12) orders@1250, customers@416, refund_policy@v12 kb_1186, kb_6759, kb_1542 get_order, get_customer_history, get_refund_policy 8,722 0.03 sam whitfield s3://audit/refunds/2026/10/24/rf-202615246.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="Sam Whitfield" data-sort-decided-at="2026-10-24 23:00" data-sort-amount-usd="655.52" data-sort-token-cost-usd="0.0332">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202615246</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-24 23:00</div>
+        <div>Approve $655.52 for Massive Dynamic</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Massive Dynamic</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">655.52</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1250, customers@416, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_1186, kb_6759, kb_1542</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,722</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Sam Whitfield</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/24/RF-202615246.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202643263.html" data-text="rf-202643263 2026-10-22 18:00 approve $16.13 for massive dynamic  massive dynamic 16.13 refund_v3 claude-opus-5-5 (2026-11-12) orders@1245, customers@437, refund_policy@v12 kb_3122, kb_3967 get_order, get_refund_policy, issue_refund 4,630 0.02 none (auto) s3://audit/refunds/2026/10/22/rf-202643263.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-10-22 18:00" data-sort-amount-usd="16.13" data-sort-token-cost-usd="0.0213">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202643263</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-22 18:00</div>
+        <div>Approve $16.13 for Massive Dynamic</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Massive Dynamic</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">16.13</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1245, customers@437, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_3122, kb_3967</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">4,630</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/22/RF-202643263.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202685755.html" data-text="rf-202685755 2026-10-21 17:00 escalate $325.72 for pied piper  pied piper 325.72 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1235, customers@403, refund_policy@v12 kb_2896, kb_9351, kb_6140, kb_5155 get_order, get_customer_history, get_refund_policy 8,620 0.03 diego paredes s3://audit/refunds/2026/10/21/rf-202685755.json" data-decision="escalate" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="Diego Paredes" data-sort-decided-at="2026-10-21 17:00" data-sort-amount-usd="325.72" data-sort-token-cost-usd="0.0324">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202685755</h3><span class="badge">escalate</span></div>
+        <div class="muted small">2026-10-21 17:00</div>
+        <div>Escalate $325.72 for Pied Piper</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Pied Piper</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">325.72</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1235, customers@403, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_2896, kb_9351, kb_6140, kb_5155</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,620</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Diego Paredes</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/21/RF-202685755.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202618777.html" data-text="rf-202618777 2026-10-19 14:00 approve $575.21 for stark supply  stark supply 575.21 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1237, customers@459, refund_policy@v12 kb_7157, kb_5836, kb_5158 get_order, get_refund_policy 6,880 0.03 noor haddad s3://audit/refunds/2026/10/19/rf-202618777.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="Noor Haddad" data-sort-decided-at="2026-10-19 14:00" data-sort-amount-usd="575.21" data-sort-token-cost-usd="0.0294">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202618777</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-19 14:00</div>
+        <div>Approve $575.21 for Stark Supply</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Stark Supply</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">575.21</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1237, customers@459, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_7157, kb_5836, kb_5158</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">6,880</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Noor Haddad</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/19/RF-202618777.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202640186.html" data-text="rf-202640186 2026-10-17 10:00 approve $828.46 for soylent foods  soylent foods 828.46 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1225, customers@401, refund_policy@v12 kb_2648, kb_8556, kb_2106, kb_5174 get_order, get_refund_policy 4,747 0.02 aiko tanabe s3://audit/refunds/2026/10/17/rf-202640186.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="Aiko Tanabe" data-sort-decided-at="2026-10-17 10:00" data-sort-amount-usd="828.46" data-sort-token-cost-usd="0.0229">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202640186</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-17 10:00</div>
+        <div>Approve $828.46 for Soylent Foods</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Soylent Foods</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">828.46</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1225, customers@401, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_2648, kb_8556, kb_2106, kb_5174</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">4,747</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Aiko Tanabe</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/17/RF-202640186.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202681460.html" data-text="rf-202681460 2026-10-17 05:00 approve $66.35 for hooli  hooli 66.35 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1225, customers@443, refund_policy@v12 kb_4626, kb_9868, kb_4369 get_order, get_refund_policy, issue_refund 3,512 0.01 none (auto) s3://audit/refunds/2026/10/17/rf-202681460.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-10-17 05:00" data-sort-amount-usd="66.35" data-sort-token-cost-usd="0.0137">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202681460</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-17 05:00</div>
+        <div>Approve $66.35 for Hooli</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Hooli</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">66.35</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1225, customers@443, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_4626, kb_9868, kb_4369</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">3,512</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.01</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/17/RF-202681460.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202668843.html" data-text="rf-202668843 2026-10-17 00:00 approve $75.03 for wonka industries  wonka industries 75.03 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1260, customers@431, refund_policy@v12 kb_3905, kb_8978, kb_4034 get_order, get_refund_policy 4,819 0.02 none (auto) s3://audit/refunds/2026/10/17/rf-202668843.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-10-17 00:00" data-sort-amount-usd="75.03" data-sort-token-cost-usd="0.0185">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202668843</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-17 00:00</div>
+        <div>Approve $75.03 for Wonka Industries</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Wonka Industries</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">75.03</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1260, customers@431, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_3905, kb_8978, kb_4034</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">4,819</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/17/RF-202668843.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202628823.html" data-text="rf-202628823 2026-10-14 04:00 approve $4,692.46 for acme corp  acme corp 4,692.46 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1242, customers@418, refund_policy@v12 kb_3217, kb_1653 get_order, get_customer_history, get_refund_policy 7,642 0.03 sam whitfield s3://audit/refunds/2026/10/14/rf-202628823.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="Sam Whitfield" data-sort-decided-at="2026-10-14 04:00" data-sort-amount-usd="4692.46" data-sort-token-cost-usd="0.0326">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202628823</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-14 04:00</div>
+        <div>Approve $4,692.46 for Acme Corp</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Acme Corp</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">4,692.46</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1242, customers@418, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_3217, kb_1653</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">7,642</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Sam Whitfield</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/14/RF-202628823.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202628131.html" data-text="rf-202628131 2026-10-13 05:00 deny $3,637.57 for wayne logistics  wayne logistics 3,637.57 refund_v3 claude-opus-5-5 (2026-11-12) orders@1298, customers@403, refund_policy@v12 kb_6060, kb_1945, kb_6104 get_order, get_customer_history, get_refund_policy 8,946 0.04 elliot brandt s3://audit/refunds/2026/10/13/rf-202628131.json" data-decision="deny" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="Elliot Brandt" data-sort-decided-at="2026-10-13 05:00" data-sort-amount-usd="3637.57" data-sort-token-cost-usd="0.0369">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202628131</h3><span class="badge">deny</span></div>
+        <div class="muted small">2026-10-13 05:00</div>
+        <div>Deny $3,637.57 for Wayne Logistics</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Wayne Logistics</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">3,637.57</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1298, customers@403, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_6060, kb_1945, kb_6104</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,946</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.04</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Elliot Brandt</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/13/RF-202628131.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202681668.html" data-text="rf-202681668 2026-10-12 23:00 approve $827.74 for soylent foods  soylent foods 827.74 refund_v3 claude-opus-5-5 (2026-11-12) orders@1294, customers@453, refund_policy@v12 kb_3598, kb_6454 get_order, get_customer_history, get_refund_policy 4,254 0.02 diego paredes s3://audit/refunds/2026/10/12/rf-202681668.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="Diego Paredes" data-sort-decided-at="2026-10-12 23:00" data-sort-amount-usd="827.74" data-sort-token-cost-usd="0.0165">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202681668</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-12 23:00</div>
+        <div>Approve $827.74 for Soylent Foods</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Soylent Foods</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">827.74</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1294, customers@453, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_3598, kb_6454</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">4,254</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Diego Paredes</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/12/RF-202681668.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202659336.html" data-text="rf-202659336 2026-10-12 15:00 approve $502.37 for soylent foods  soylent foods 502.37 refund_v3 claude-opus-5-5 (2026-11-12) orders@1241, customers@409, refund_policy@v12 kb_6280, kb_6430 get_order, get_customer_history, get_refund_policy 6,463 0.02 aiko tanabe s3://audit/refunds/2026/10/12/rf-202659336.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="Aiko Tanabe" data-sort-decided-at="2026-10-12 15:00" data-sort-amount-usd="502.37" data-sort-token-cost-usd="0.0249">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202659336</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-12 15:00</div>
+        <div>Approve $502.37 for Soylent Foods</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Soylent Foods</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">502.37</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1241, customers@409, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_6280, kb_6430</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">6,463</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Aiko Tanabe</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/12/RF-202659336.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202620097.html" data-text="rf-202620097 2026-10-12 10:00 approve $89.15 for cyberdyne labs  cyberdyne labs 89.15 refund_v3 claude-opus-5-5 (2026-11-12) orders@1258, customers@421, refund_policy@v12 kb_8949, kb_4702, kb_6197, kb_1021 get_order, get_customer_history, get_refund_policy 8,336 0.03 none (auto) s3://audit/refunds/2026/10/12/rf-202620097.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-10-12 10:00" data-sort-amount-usd="89.15" data-sort-token-cost-usd="0.034">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202620097</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-12 10:00</div>
+        <div>Approve $89.15 for Cyberdyne Labs</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Cyberdyne Labs</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">89.15</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1258, customers@421, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_8949, kb_4702, kb_6197, kb_1021</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,336</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/12/RF-202620097.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202650119.html" data-text="rf-202650119 2026-10-10 20:00 approve $733.84 for tyrell systems  tyrell systems 733.84 refund_v3 claude-opus-5-5 (2026-11-12) orders@1274, customers@426, refund_policy@v12 kb_3620, kb_9059 get_order, get_refund_policy, issue_refund 8,357 0.03 diego paredes s3://audit/refunds/2026/10/10/rf-202650119.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="Diego Paredes" data-sort-decided-at="2026-10-10 20:00" data-sort-amount-usd="733.84" data-sort-token-cost-usd="0.0343">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202650119</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-10 20:00</div>
+        <div>Approve $733.84 for Tyrell Systems</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Tyrell Systems</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">733.84</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1274, customers@426, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_3620, kb_9059</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,357</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Diego Paredes</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/10/RF-202650119.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202618706.html" data-text="rf-202618706 2026-10-09 10:00 approve $33.48 for initech  initech 33.48 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1203, customers@455, refund_policy@v12 kb_2807, kb_9485, kb_5025 get_order, get_refund_policy 6,088 0.03 none (auto) s3://audit/refunds/2026/10/09/rf-202618706.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-10-09 10:00" data-sort-amount-usd="33.48" data-sort-token-cost-usd="0.0267">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202618706</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-09 10:00</div>
+        <div>Approve $33.48 for Initech</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Initech</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">33.48</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1203, customers@455, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_2807, kb_9485, kb_5025</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">6,088</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/09/RF-202618706.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202638180.html" data-text="rf-202638180 2026-10-09 05:00 deny $796.01 for cyberdyne labs  cyberdyne labs 796.01 refund_v3 claude-opus-5-5 (2026-11-12) orders@1274, customers@418, refund_policy@v12 kb_8702, kb_3605 get_order, get_refund_policy 9,542 0.04 sam whitfield s3://audit/refunds/2026/10/09/rf-202638180.json" data-decision="deny" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="Sam Whitfield" data-sort-decided-at="2026-10-09 05:00" data-sort-amount-usd="796.01" data-sort-token-cost-usd="0.037">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202638180</h3><span class="badge">deny</span></div>
+        <div class="muted small">2026-10-09 05:00</div>
+        <div>Deny $796.01 for Cyberdyne Labs</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Cyberdyne Labs</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">796.01</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1274, customers@418, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_8702, kb_3605</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">9,542</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.04</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Sam Whitfield</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/09/RF-202638180.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202697273.html" data-text="rf-202697273 2026-10-08 01:00 approve $9.26 for globex  globex 9.26 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1249, customers@429, refund_policy@v12 kb_2530, kb_6575 get_order, get_customer_history, get_refund_policy 6,562 0.03 none (auto) s3://audit/refunds/2026/10/08/rf-202697273.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-10-08 01:00" data-sort-amount-usd="9.26" data-sort-token-cost-usd="0.0254">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202697273</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-08 01:00</div>
+        <div>Approve $9.26 for Globex</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Globex</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">9.26</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1249, customers@429, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_2530, kb_6575</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">6,562</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/08/RF-202697273.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202663056.html" data-text="rf-202663056 2026-10-07 09:00 approve $474.55 for umbrella retail  umbrella retail 474.55 refund_v3 claude-opus-5-5 (2026-11-12) orders@1253, customers@405, refund_policy@v12 kb_6396, kb_4018, kb_9121, kb_1124 get_order, get_customer_history, get_refund_policy 8,962 0.03 none (auto) s3://audit/refunds/2026/10/07/rf-202663056.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-10-07 09:00" data-sort-amount-usd="474.55" data-sort-token-cost-usd="0.0322">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202663056</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-07 09:00</div>
+        <div>Approve $474.55 for Umbrella Retail</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Umbrella Retail</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">474.55</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1253, customers@405, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_6396, kb_4018, kb_9121, kb_1124</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,962</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/07/RF-202663056.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202694318.html" data-text="rf-202694318 2026-10-06 05:00 approve $1,231.90 for vandelay imports  vandelay imports 1,231.9 refund_v3 claude-opus-5-5 (2026-11-12) orders@1200, customers@451, refund_policy@v12 kb_9393, kb_5080, kb_7502, kb_1478 get_order, get_customer_history, get_refund_policy 5,603 0.02 noor haddad s3://audit/refunds/2026/10/06/rf-202694318.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="Noor Haddad" data-sort-decided-at="2026-10-06 05:00" data-sort-amount-usd="1231.9" data-sort-token-cost-usd="0.0215">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202694318</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-06 05:00</div>
+        <div>Approve $1,231.90 for Vandelay Imports</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Vandelay Imports</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">1,231.9</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1200, customers@451, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_9393, kb_5080, kb_7502, kb_1478</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">5,603</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Noor Haddad</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/06/RF-202694318.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202696234.html" data-text="rf-202696234 2026-10-04 06:00 approve $591.43 for stark supply  stark supply 591.43 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1236, customers@451, refund_policy@v12 kb_6992, kb_3230, kb_6170 get_order, get_refund_policy, issue_refund 5,529 0.02 lena hoffmann s3://audit/refunds/2026/10/04/rf-202696234.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="Lena Hoffmann" data-sort-decided-at="2026-10-04 06:00" data-sort-amount-usd="591.43" data-sort-token-cost-usd="0.0247">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202696234</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-04 06:00</div>
+        <div>Approve $591.43 for Stark Supply</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Stark Supply</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">591.43</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1236, customers@451, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_6992, kb_3230, kb_6170</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">5,529</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Lena Hoffmann</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/04/RF-202696234.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202658431.html" data-text="rf-202658431 2026-10-03 22:00 approve $18.10 for hooli  hooli 18.1 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1239, customers@458, refund_policy@v12 kb_1030, kb_9987, kb_9010 get_order, get_refund_policy 4,151 0.02 none (auto) s3://audit/refunds/2026/10/03/rf-202658431.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-10-03 22:00" data-sort-amount-usd="18.1" data-sort-token-cost-usd="0.0198">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202658431</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-03 22:00</div>
+        <div>Approve $18.10 for Hooli</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Hooli</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">18.1</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1239, customers@458, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_1030, kb_9987, kb_9010</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">4,151</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/03/RF-202658431.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202680027.html" data-text="rf-202680027 2026-10-01 20:00 approve $207.53 for pied piper  pied piper 207.53 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1210, customers@435, refund_policy@v12 kb_6863, kb_8365, kb_7854 get_order, get_customer_history, get_refund_policy 5,023 0.02 none (auto) s3://audit/refunds/2026/10/01/rf-202680027.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-10-01 20:00" data-sort-amount-usd="207.53" data-sort-token-cost-usd="0.0225">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202680027</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-10-01 20:00</div>
+        <div>Approve $207.53 for Pied Piper</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Pied Piper</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">207.53</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1210, customers@435, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_6863, kb_8365, kb_7854</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">5,023</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/10/01/RF-202680027.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202626370.html" data-text="rf-202626370 2026-09-30 07:00 escalate $651.69 for stark supply  stark supply 651.69 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1297, customers@439, refund_policy@v12 kb_8901, kb_6292, kb_7648, kb_4348 get_order, get_refund_policy 8,489 0.03 sam whitfield s3://audit/refunds/2026/09/30/rf-202626370.json" data-decision="escalate" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="Sam Whitfield" data-sort-decided-at="2026-09-30 07:00" data-sort-amount-usd="651.69" data-sort-token-cost-usd="0.0304">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202626370</h3><span class="badge">escalate</span></div>
+        <div class="muted small">2026-09-30 07:00</div>
+        <div>Escalate $651.69 for Stark Supply</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Stark Supply</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">651.69</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1297, customers@439, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_8901, kb_6292, kb_7648, kb_4348</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,489</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Sam Whitfield</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/09/30/RF-202626370.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202661652.html" data-text="rf-202661652 2026-09-29 22:00 approve $83.45 for massive dynamic  massive dynamic 83.45 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1278, customers@442, refund_policy@v12 kb_5604, kb_7340, kb_6922, kb_3850 get_order, get_refund_policy 8,391 0.03 none (auto) s3://audit/refunds/2026/09/29/rf-202661652.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-09-29 22:00" data-sort-amount-usd="83.45" data-sort-token-cost-usd="0.0294">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202661652</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-09-29 22:00</div>
+        <div>Approve $83.45 for Massive Dynamic</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Massive Dynamic</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">83.45</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1278, customers@442, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_5604, kb_7340, kb_6922, kb_3850</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,391</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/09/29/RF-202661652.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202650173.html" data-text="rf-202650173 2026-09-29 21:00 deny $864.57 for wonka industries  wonka industries 864.57 refund_v3 claude-opus-5-5 (2026-11-12) orders@1242, customers@423, refund_policy@v12 kb_5715, kb_3410, kb_6896, kb_5555 get_order, get_refund_policy 4,863 0.02 noor haddad s3://audit/refunds/2026/09/29/rf-202650173.json" data-decision="deny" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="Noor Haddad" data-sort-decided-at="2026-09-29 21:00" data-sort-amount-usd="864.57" data-sort-token-cost-usd="0.0241">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202650173</h3><span class="badge">deny</span></div>
+        <div class="muted small">2026-09-29 21:00</div>
+        <div>Deny $864.57 for Wonka Industries</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Wonka Industries</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">864.57</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1242, customers@423, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_5715, kb_3410, kb_6896, kb_5555</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">4,863</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Noor Haddad</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/09/29/RF-202650173.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202667011.html" data-text="rf-202667011 2026-09-28 16:00 deny $259.20 for tyrell systems  tyrell systems 259.2 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1260, customers@419, refund_policy@v12 kb_9174, kb_9695, kb_4715 get_order, get_customer_history, get_refund_policy 3,790 0.02 none (auto) s3://audit/refunds/2026/09/28/rf-202667011.json" data-decision="deny" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-09-28 16:00" data-sort-amount-usd="259.2" data-sort-token-cost-usd="0.0183">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202667011</h3><span class="badge">deny</span></div>
+        <div class="muted small">2026-09-28 16:00</div>
+        <div>Deny $259.20 for Tyrell Systems</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Tyrell Systems</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">259.2</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1260, customers@419, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_9174, kb_9695, kb_4715</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">3,790</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/09/28/RF-202667011.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202650288.html" data-text="rf-202650288 2026-09-27 08:00 approve $1,663.18 for stark supply  stark supply 1,663.18 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1210, customers@427, refund_policy@v12 kb_6475, kb_1084, kb_1715, kb_9198 get_order, get_customer_history, get_refund_policy 6,502 0.02 lena hoffmann s3://audit/refunds/2026/09/27/rf-202650288.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="Lena Hoffmann" data-sort-decided-at="2026-09-27 08:00" data-sort-amount-usd="1663.18" data-sort-token-cost-usd="0.0247">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202650288</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-09-27 08:00</div>
+        <div>Approve $1,663.18 for Stark Supply</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Stark Supply</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">1,663.18</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1210, customers@427, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_6475, kb_1084, kb_1715, kb_9198</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">6,502</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Lena Hoffmann</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/09/27/RF-202650288.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202627749.html" data-text="rf-202627749 2026-09-26 10:00 escalate $3,558.24 for hooli  hooli 3,558.24 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1277, customers@413, refund_policy@v12 kb_8676, kb_9541, kb_1213 get_order, get_refund_policy, issue_refund 9,233 0.03 diego paredes s3://audit/refunds/2026/09/26/rf-202627749.json" data-decision="escalate" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="Diego Paredes" data-sort-decided-at="2026-09-26 10:00" data-sort-amount-usd="3558.24" data-sort-token-cost-usd="0.0315">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202627749</h3><span class="badge">escalate</span></div>
+        <div class="muted small">2026-09-26 10:00</div>
+        <div>Escalate $3,558.24 for Hooli</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Hooli</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">3,558.24</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1277, customers@413, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_8676, kb_9541, kb_1213</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">9,233</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Diego Paredes</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/09/26/RF-202627749.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202692827.html" data-text="rf-202692827 2026-09-25 16:00 approve $17.97 for acme corp  acme corp 17.97 refund_v3 claude-opus-5-5 (2026-11-12) orders@1258, customers@422, refund_policy@v12 kb_3983, kb_9009, kb_6107, kb_9109 get_order, get_customer_history, get_refund_policy 5,378 0.03 none (auto) s3://audit/refunds/2026/09/25/rf-202692827.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-09-25 16:00" data-sort-amount-usd="17.97" data-sort-token-cost-usd="0.0257">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202692827</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-09-25 16:00</div>
+        <div>Approve $17.97 for Acme Corp</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Acme Corp</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">17.97</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1258, customers@422, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_3983, kb_9009, kb_6107, kb_9109</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">5,378</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/09/25/RF-202692827.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202621860.html" data-text="rf-202621860 2026-09-25 12:00 approve $4,570.08 for stark supply  stark supply 4,570.08 refund_v3 claude-opus-5-5 (2026-11-12) orders@1244, customers@417, refund_policy@v12 kb_1894, kb_8508, kb_7151 get_order, get_customer_history, get_refund_policy 9,101 0.03 elliot brandt s3://audit/refunds/2026/09/25/rf-202621860.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="Elliot Brandt" data-sort-decided-at="2026-09-25 12:00" data-sort-amount-usd="4570.08" data-sort-token-cost-usd="0.0307">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202621860</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-09-25 12:00</div>
+        <div>Approve $4,570.08 for Stark Supply</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Stark Supply</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">4,570.08</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1244, customers@417, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_1894, kb_8508, kb_7151</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">9,101</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Elliot Brandt</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/09/25/RF-202621860.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202629731.html" data-text="rf-202629731 2026-09-25 06:00 approve $708.27 for massive dynamic  massive dynamic 708.27 refund_v3 claude-opus-5-5 (2026-11-12) orders@1205, customers@427, refund_policy@v12 kb_1145, kb_8156, kb_2184 get_order, get_customer_history, get_refund_policy 9,080 0.03 lena hoffmann s3://audit/refunds/2026/09/25/rf-202629731.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="Lena Hoffmann" data-sort-decided-at="2026-09-25 06:00" data-sort-amount-usd="708.27" data-sort-token-cost-usd="0.0317">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202629731</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-09-25 06:00</div>
+        <div>Approve $708.27 for Massive Dynamic</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Massive Dynamic</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">708.27</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1205, customers@427, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_1145, kb_8156, kb_2184</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">9,080</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Lena Hoffmann</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/09/25/RF-202629731.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202622989.html" data-text="rf-202622989 2026-09-23 18:00 approve $107.36 for acme corp  acme corp 107.36 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1229, customers@446, refund_policy@v12 kb_2416, kb_4438, kb_5664 get_order, get_customer_history, get_refund_policy 8,119 0.03 none (auto) s3://audit/refunds/2026/09/23/rf-202622989.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-09-23 18:00" data-sort-amount-usd="107.36" data-sort-token-cost-usd="0.0288">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202622989</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-09-23 18:00</div>
+        <div>Approve $107.36 for Acme Corp</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Acme Corp</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">107.36</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1229, customers@446, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_2416, kb_4438, kb_5664</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,119</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/09/23/RF-202622989.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202678312.html" data-text="rf-202678312 2026-09-22 07:00 approve $4,544.05 for cyberdyne labs  cyberdyne labs 4,544.05 refund_v3 claude-opus-5-5 (2026-11-12) orders@1219, customers@454, refund_policy@v12 kb_4669, kb_2136 get_order, get_refund_policy, issue_refund 9,424 0.04 lena hoffmann s3://audit/refunds/2026/09/22/rf-202678312.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="Lena Hoffmann" data-sort-decided-at="2026-09-22 07:00" data-sort-amount-usd="4544.05" data-sort-token-cost-usd="0.0366">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202678312</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-09-22 07:00</div>
+        <div>Approve $4,544.05 for Cyberdyne Labs</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Cyberdyne Labs</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">4,544.05</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1219, customers@454, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_4669, kb_2136</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">9,424</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.04</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Lena Hoffmann</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/09/22/RF-202678312.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202628678.html" data-text="rf-202628678 2026-09-21 04:00 approve $73.05 for tyrell systems  tyrell systems 73.05 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1245, customers@447, refund_policy@v12 kb_6136, kb_4710 get_order, get_refund_policy, issue_refund 8,104 0.03 none (auto) s3://audit/refunds/2026/09/21/rf-202628678.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-09-21 04:00" data-sort-amount-usd="73.05" data-sort-token-cost-usd="0.0349">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202628678</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-09-21 04:00</div>
+        <div>Approve $73.05 for Tyrell Systems</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Tyrell Systems</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">73.05</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1245, customers@447, refund_policy@v12</div></div><div class="f"><div class="l">Context Ids</div><div class="v">kb_6136, kb_4710</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,104</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.03</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/09/21/RF-202628678.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202633559.html" data-text="rf-202633559 2026-09-20 18:00 approve $90.45 for tyrell systems  tyrell systems 90.45 refund_v3 claude-opus-5-5 (2026-11-12) orders@1227, customers@436, refund_policy@v12 kb_4547, kb_3579, kb_3533, kb_5741 get_order, get_customer_history, get_refund_policy 3,785 0.02 none (auto) s3://audit/refunds/2026/09/20/rf-202633559.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-09-20 18:00" data-sort-amount-usd="90.45" data-sort-token-cost-usd="0.02">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202633559</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-09-20 18:00</div>
+        <div>Approve $90.45 for Tyrell Systems</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Tyrell Systems</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">90.45</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1227, customers@436, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_4547, kb_3579, kb_3533, kb_5741</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">3,785</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.02</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/09/20/RF-202633559.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202661441.html" data-text="rf-202661441 2026-09-20 11:00 approve $50.72 for umbrella retail  umbrella retail 50.72 refund_v3 claude-sonnet-5-5 (2026-10-01) orders@1206, customers@400, refund_policy@v12 kb_4318, kb_6254, kb_2427 get_order, get_refund_policy, issue_refund 8,727 0.04 none (auto) s3://audit/refunds/2026/09/20/rf-202661441.json" data-decision="approve" data-model="claude-sonnet-5-5 (2026-10-01)" data-prompt-version="refund_v3" data-human-approver="none (auto)" data-sort-decided-at="2026-09-20 11:00" data-sort-amount-usd="50.72" data-sort-token-cost-usd="0.0354">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202661441</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-09-20 11:00</div>
+        <div>Approve $50.72 for Umbrella Retail</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Umbrella Retail</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">50.72</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-sonnet-5-5 (2026-10-01)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1206, customers@400, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_4318, kb_6254, kb_2427</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_refund_policy, issue_refund</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,727</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.04</div></div><div class="f"><div class="l">Human Approver</div><div class="v">none (auto)</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/09/20/RF-202661441.json</div></div></div>
+      </div>
+    </a>
+  
+    <a class="card" href="items/rf-202695888.html" data-text="rf-202695888 2026-09-20 02:00 approve $4,652.82 for soylent foods  soylent foods 4,652.82 refund_v3 claude-opus-5-5 (2026-11-12) orders@1224, customers@451, refund_policy@v12 kb_5110, kb_9701, kb_3837, kb_9727 get_order, get_customer_history, get_refund_policy 8,905 0.04 lena hoffmann s3://audit/refunds/2026/09/20/rf-202695888.json" data-decision="approve" data-model="claude-opus-5-5 (2026-11-12)" data-prompt-version="refund_v3" data-human-approver="Lena Hoffmann" data-sort-decided-at="2026-09-20 02:00" data-sort-amount-usd="4652.82" data-sort-token-cost-usd="0.0374">
+      
+      <div class="body">
+        <div class="top"><h3>RF-202695888</h3><span class="badge">approve</span></div>
+        <div class="muted small">2026-09-20 02:00</div>
+        <div>Approve $4,652.82 for Soylent Foods</div>
+        
+        <div class="fields"><div class="f"><div class="l">Customer</div><div class="v">Soylent Foods</div></div><div class="f"><div class="l">Amount Usd</div><div class="v">4,652.82</div></div><div class="f"><div class="l">Prompt Version</div><div class="v">refund_v3</div></div><div class="f wide"><div class="l">Model</div><div class="v">claude-opus-5-5 (2026-11-12)</div></div><div class="f wide"><div class="l">Input Versions</div><div class="v">orders@1224, customers@451, refund_policy@v12</div></div><div class="f wide"><div class="l">Context Ids</div><div class="v">kb_5110, kb_9701, kb_3837, kb_9727</div></div><div class="f wide"><div class="l">Tool Calls</div><div class="v">get_order, get_customer_history, get_refund_policy</div></div><div class="f"><div class="l">Tokens</div><div class="v">8,905</div></div><div class="f"><div class="l">Token Cost Usd</div><div class="v">0.04</div></div><div class="f"><div class="l">Human Approver</div><div class="v">Lena Hoffmann</div></div><div class="f wide"><div class="l">S3 Path</div><div class="v">s3://audit/refunds/2026/09/20/RF-202695888.json</div></div></div>
+      </div>
+    </a>
+  
+  </div>
+  <p class="empty" id="empty">Nothing matches those filters.</p>
+</div>
+
+</main>
+<footer class="site-foot"><div class="wrap"><div>Demo site: sample data. Built by Dagster from the project the DCC agent generated for this request. <a href="https://dagster-component-ui.vercel.app/dcc-agent/share/pOx1ncX2O2Q9qRBshBWxSw">See the agent&#x27;s answer</a></div><div>Updated Dec 16, 2026</div></div></footer>
+
+
+<script>
+(function () {
+  var btn = document.getElementById("theme-btn");
+  if (btn) btn.addEventListener("click", function () {
+    var root = document.documentElement;
+    var cur = root.getAttribute("data-theme") ||
+      (false && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var next = cur === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("site-theme", next); } catch (e) {}
+  });
+  var cards = document.getElementById("cards");
+  if (cards) {
+    var q = document.getElementById("q"), sort = document.getElementById("sort"), empty = document.getElementById("empty");
+    var active = {};
+    var apply = function () {
+      var term = (q.value || "").toLowerCase().trim(), shown = 0;
+      Array.prototype.forEach.call(cards.children, function (el) {
+        var ok = !term || (el.getAttribute("data-text") || "").indexOf(term) !== -1;
+        Object.keys(active).forEach(function (k) {
+          if (active[k] && ("|" + (el.getAttribute("data-" + k) || "") + "|").indexOf("|" + active[k] + "|") === -1) ok = false;
+        });
+        el.style.display = ok ? "" : "none"; if (ok) shown++;
+      });
+      empty.style.display = shown ? "none" : "block";
+    };
+    q.addEventListener("input", apply);
+    document.querySelectorAll("[data-filter]").forEach(function (bar) {
+      bar.addEventListener("click", function (ev) {
+        var b = ev.target.closest(".chip"); if (!b) return;
+        bar.querySelectorAll(".chip").forEach(function (x) { x.classList.remove("on"); }); b.classList.add("on");
+        active[bar.getAttribute("data-filter")] = b.getAttribute("data-value"); apply();
+      });
+    });
+    if (sort) sort.addEventListener("change", function () {
+      var k = sort.value, els = Array.prototype.slice.call(cards.children);
+      els.sort(function (a, b) {
+        var x = a.getAttribute("data-sort-" + k) || "", y = b.getAttribute("data-sort-" + k) || "";
+        var nx = parseFloat(x), ny = parseFloat(y);
+        if (!isNaN(nx) && !isNaN(ny)) return k.indexOf("asc") !== -1 ? nx - ny : ny - nx;
+        return x.localeCompare(y);
+      });
+      els.forEach(function (el) { cards.appendChild(el); });
+    });
+  }
+  var mapEl = document.getElementById("map");
+  if (mapEl && window.L) {
+    var pts = JSON.parse(document.getElementById("points").textContent);
+    var map = L.map(mapEl, {scrollWheelZoom: false});
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 18, attribution: "&copy; OpenStreetMap contributors"}).addTo(map);
+    var accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    var markers = pts.map(function (p) {
+      var m = L.circleMarker([p.lat, p.lon], {radius: 8, color: "#fff", weight: 2, fillColor: p.color || accent, fillOpacity: .95}).addTo(map);
+      var box = document.createElement("div");
+      var h = document.createElement("strong"); h.textContent = p.title; box.appendChild(h);
+      if (p.subtitle) { var s = document.createElement("div"); s.textContent = p.subtitle; box.appendChild(s); }
+      if (p.body) { var t = document.createElement("div"); t.style.marginTop = "4px"; t.textContent = p.body; box.appendChild(t); }
+      if (p.url) { var a = document.createElement("a"); a.href = p.url; a.textContent = "Details"; a.rel = "noopener"; box.appendChild(a); }
+      m.bindPopup(box); return m;
+    });
+    if (markers.length) map.fitBounds(L.featureGroup(markers).getBounds().pad(0.15)); else map.setView([20, 0], 2);
+    document.querySelectorAll(".pitem").forEach(function (el) {
+      el.addEventListener("click", function () { var m = markers[+el.getAttribute("data-i")]; map.setView(m.getLatLng(), 12); m.openPopup(); });
+    });
+  }
+})();
+</script>
+
+
+
+
+</body>
+</html>

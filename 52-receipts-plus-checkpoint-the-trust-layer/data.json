@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T22:13:12.797615+00:00",
+  "dashboard": {
+    "tiles": [
+      "Data-backed answers",
+      "Checkpoint rejection rate",
+      "Rejected",
+      "Negative outcomes fed back",
+      "Checkpoint rejection rate by day",
+      "Accepted vs rejected by day",
+      "Rejection reasons",
+      "Rejected answers"
+    ],
+    "rows": 163,
+    "live": false
+  }
+}

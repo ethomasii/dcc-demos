@@ -1,0 +1,19 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:48:33.530042+00:00",
+  "dashboard": {
+    "tiles": [
+      "Tickets triaged",
+      "Avg confidence",
+      "Below 0.7 confidence (check fails over 20%)",
+      "Sent for human approval",
+      "Tickets per day by category",
+      "Category mix",
+      "Confidence distribution",
+      "Reply outcome",
+      "Tickets (ZENDESK -> support.ticket_triage)"
+    ],
+    "rows": 140,
+    "live": false
+  }
+}

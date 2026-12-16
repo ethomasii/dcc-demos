@@ -1,0 +1,456 @@
+{
+  "site_type": "directory",
+  "generated_at": "2026-12-16T21:48:31.104846+00:00",
+  "items": [
+    {
+      "title": "Hooli",
+      "slug": "hooli",
+      "subtitle": "Kofi Castillo",
+      "url": null,
+      "badge": "5 / 5",
+      "score": 5,
+      "tags": []
+    },
+    {
+      "title": "Wayne Freight",
+      "slug": "wayne-freight",
+      "subtitle": "Marcus Whitfield",
+      "url": null,
+      "badge": "5 / 5",
+      "score": 5,
+      "tags": []
+    },
+    {
+      "title": "Bluth Homes",
+      "slug": "bluth-homes",
+      "subtitle": "Sofia Achebe",
+      "url": null,
+      "badge": "4 / 5",
+      "score": 4,
+      "tags": []
+    },
+    {
+      "title": "Margie Travel",
+      "slug": "margie-travel",
+      "subtitle": "Grace Holm",
+      "url": null,
+      "badge": "4 / 5",
+      "score": 4,
+      "tags": []
+    },
+    {
+      "title": "Tyrell Data",
+      "slug": "tyrell-data",
+      "subtitle": "Omar Vega",
+      "url": null,
+      "badge": "4 / 5",
+      "score": 4,
+      "tags": []
+    },
+    {
+      "title": "Duff Beverages",
+      "slug": "duff-beverages",
+      "subtitle": "Yuki Ferreira",
+      "url": null,
+      "badge": "4 / 5",
+      "score": 4,
+      "tags": []
+    },
+    {
+      "title": "Adventure Works",
+      "slug": "adventure-works",
+      "subtitle": "Marcus Sato",
+      "url": null,
+      "badge": "4 / 5",
+      "score": 4,
+      "tags": []
+    },
+    {
+      "title": "Acme Corp Group",
+      "slug": "acme-corp-group",
+      "subtitle": "Lucas Brandt",
+      "url": null,
+      "badge": "4 / 5",
+      "score": 4,
+      "tags": []
+    },
+    {
+      "title": "Prestige Worldwide Group",
+      "slug": "prestige-worldwide-group",
+      "subtitle": "Zara Okafor",
+      "url": null,
+      "badge": "4 / 5",
+      "score": 4,
+      "tags": []
+    },
+    {
+      "title": "Proseware",
+      "slug": "proseware",
+      "subtitle": "Iris Quinlan",
+      "url": null,
+      "badge": "3 / 5",
+      "score": 3,
+      "tags": []
+    },
+    {
+      "title": "Alpine Ski House",
+      "slug": "alpine-ski-house",
+      "subtitle": "Aiko Sato",
+      "url": null,
+      "badge": "3 / 5",
+      "score": 3,
+      "tags": []
+    },
+    {
+      "title": "Dunder Paper",
+      "slug": "dunder-paper",
+      "subtitle": "Zara Castillo",
+      "url": null,
+      "badge": "3 / 5",
+      "score": 3,
+      "tags": []
+    },
+    {
+      "title": "Fabrikam Energy",
+      "slug": "fabrikam-energy",
+      "subtitle": "Ravi Iyer",
+      "url": null,
+      "badge": "3 / 5",
+      "score": 3,
+      "tags": []
+    },
+    {
+      "title": "Oscorp Labs",
+      "slug": "oscorp-labs",
+      "subtitle": "Mateo Marchetti",
+      "url": null,
+      "badge": "3 / 5",
+      "score": 3,
+      "tags": []
+    },
+    {
+      "title": "Contoso Bank",
+      "slug": "contoso-bank",
+      "subtitle": "Iris Moreau",
+      "url": null,
+      "badge": "3 / 5",
+      "score": 3,
+      "tags": []
+    },
+    {
+      "title": "Massive Dynamic",
+      "slug": "massive-dynamic",
+      "subtitle": "Grace Ferreira",
+      "url": null,
+      "badge": "3 / 5",
+      "score": 3,
+      "tags": []
+    },
+    {
+      "title": "Acme Corp",
+      "slug": "acme-corp",
+      "subtitle": "Elena Ramanathan",
+      "url": null,
+      "badge": "3 / 5",
+      "score": 3,
+      "tags": []
+    },
+    {
+      "title": "Krusty Kitchens",
+      "slug": "krusty-kitchens",
+      "subtitle": "Iris Brandt",
+      "url": null,
+      "badge": "3 / 5",
+      "score": 3,
+      "tags": []
+    },
+    {
+      "title": "Rekall Media",
+      "slug": "rekall-media",
+      "subtitle": "Aiko Okafor",
+      "url": null,
+      "badge": "3 / 5",
+      "score": 3,
+      "tags": []
+    },
+    {
+      "title": "Wayne Freight Group",
+      "slug": "wayne-freight-group",
+      "subtitle": "Ravi Ferreira",
+      "url": null,
+      "badge": "3 / 5",
+      "score": 3,
+      "tags": []
+    },
+    {
+      "title": "Nakatomi Trading",
+      "slug": "nakatomi-trading",
+      "subtitle": "Omar Novak",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Coho Vineyard",
+      "slug": "coho-vineyard",
+      "subtitle": "Elena Castillo",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Initech",
+      "slug": "initech",
+      "subtitle": "Kofi Haddad",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Wonka Retail",
+      "slug": "wonka-retail",
+      "subtitle": "Priya Whitfield",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Lucerne Publishing",
+      "slug": "lucerne-publishing",
+      "subtitle": "Lucas Marchetti",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Tailspin Air",
+      "slug": "tailspin-air",
+      "subtitle": "Marcus Lindqvist",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Gringotts Pay",
+      "slug": "gringotts-pay",
+      "subtitle": "Kofi Ferreira",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Fourth Coffee",
+      "slug": "fourth-coffee",
+      "subtitle": "Kofi Castillo",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Northwind Traders",
+      "slug": "northwind-traders",
+      "subtitle": "Zara Lindqvist",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Umbrella Analytics",
+      "slug": "umbrella-analytics",
+      "subtitle": "Nadia Adeyemi",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Wingtip Toys",
+      "slug": "wingtip-toys",
+      "subtitle": "Tomas Whitfield",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Aperture Robotics",
+      "slug": "aperture-robotics",
+      "subtitle": "Diego Holm",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Soylent Foods",
+      "slug": "soylent-foods",
+      "subtitle": "Zara Kowalski",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Vandelay Industries",
+      "slug": "vandelay-industries",
+      "subtitle": "Owen Iyer",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Cyberdyne Cloud",
+      "slug": "cyberdyne-cloud",
+      "subtitle": "Mateo Okafor",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Dunder Paper Group",
+      "slug": "dunder-paper-group",
+      "subtitle": "Hana Haddad",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Soylent Foods Group",
+      "slug": "soylent-foods-group",
+      "subtitle": "Jonas Dumont",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Wingtip Toys Group",
+      "slug": "wingtip-toys-group",
+      "subtitle": "Diego Petrov",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Litware Software Group",
+      "slug": "litware-software-group",
+      "subtitle": "Priya Ramanathan",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Fabrikam Energy Group",
+      "slug": "fabrikam-energy-group",
+      "subtitle": "Lucas Petrov",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Umbrella Analytics Group",
+      "slug": "umbrella-analytics-group",
+      "subtitle": "Felix Iyer",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Duff Beverages Group",
+      "slug": "duff-beverages-group",
+      "subtitle": "Mateo Vega",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Wonka Retail Group",
+      "slug": "wonka-retail-group",
+      "subtitle": "Felix Petrov",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Rekall Media Group",
+      "slug": "rekall-media-group",
+      "subtitle": "Felix Petrov",
+      "url": null,
+      "badge": "2 / 5",
+      "score": 2,
+      "tags": []
+    },
+    {
+      "title": "Globex",
+      "slug": "globex",
+      "subtitle": "Grace Ferreira",
+      "url": null,
+      "badge": "1 / 5",
+      "score": 1,
+      "tags": []
+    },
+    {
+      "title": "Stark Logistics",
+      "slug": "stark-logistics",
+      "subtitle": "Amara Tanaka",
+      "url": null,
+      "badge": "1 / 5",
+      "score": 1,
+      "tags": []
+    },
+    {
+      "title": "Blue Yonder Air",
+      "slug": "blue-yonder-air",
+      "subtitle": "Owen Marchetti",
+      "url": null,
+      "badge": "1 / 5",
+      "score": 1,
+      "tags": []
+    },
+    {
+      "title": "Prestige Worldwide",
+      "slug": "prestige-worldwide",
+      "subtitle": "Omar Holm",
+      "url": null,
+      "badge": "1 / 5",
+      "score": 1,
+      "tags": []
+    },
+    {
+      "title": "Contoso Bank Group",
+      "slug": "contoso-bank-group",
+      "subtitle": "Nadia Vega",
+      "url": null,
+      "badge": "1 / 5",
+      "score": 1,
+      "tags": []
+    },
+    {
+      "title": "Blue Yonder Air Group",
+      "slug": "blue-yonder-air-group",
+      "subtitle": "Hana Moreau",
+      "url": null,
+      "badge": "1 / 5",
+      "score": 1,
+      "tags": []
+    }
+  ]
+}

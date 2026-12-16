@@ -1,0 +1,19 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:43:16.618201+00:00",
+  "dashboard": {
+    "tiles": [
+      "Partitions re-run",
+      "Partitions skipped",
+      "Backfill LLM cost",
+      "LLM calls",
+      "Partitions by month",
+      "Why re-run or skipped",
+      "LLM cost by month",
+      "Partition calendar (re-runs)",
+      "Re-run partitions"
+    ],
+    "rows": 365,
+    "live": false
+  }
+}

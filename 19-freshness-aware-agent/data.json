@@ -1,0 +1,18 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:48:47.872559+00:00",
+  "dashboard": {
+    "tiles": [
+      "Questions answered",
+      "Triggered a refresh",
+      "Answered with stale note",
+      "Avg data age used (h)",
+      "Answers per day by path",
+      "customer_360 age when asked (h)",
+      "Answer path",
+      "Answer log with customer_360 version"
+    ],
+    "rows": 92,
+    "live": false
+  }
+}

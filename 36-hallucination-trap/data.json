@@ -1,0 +1,17 @@
+{
+  "site_type": "dashboard",
+  "generated_at": "2026-12-16T21:59:17.020383+00:00",
+  "dashboard": {
+    "tiles": [
+      "Trap questions run",
+      "Agent took the bait",
+      "Traps handled correctly",
+      "Rejected by checkpoint",
+      "Accepted vs rejected per question",
+      "Bait taken per run",
+      "Test results"
+    ],
+    "rows": 36,
+    "live": false
+  }
+}
